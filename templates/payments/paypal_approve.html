@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Paiement PayPal | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-5 col-md-8">
+
+      <div class="alert alert-warning rounded-4 d-flex gap-2 mb-4 py-2">
+        <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+        <small><strong>Simulation PayPal</strong> — En production, vous seriez redirige vers paypal.com.</small>
+      </div>
+
+      <div class="card border-0 shadow rounded-4 overflow-hidden">
+
+        <!-- En-tete style PayPal -->
+        <div class="card-header border-0 py-4 text-center" style="background:#003087">
+          <i class="bi bi-paypal text-white" style="font-size:3rem"></i>
+          <h5 class="text-white fw-bold mt-2 mb-0">PayPal Checkout</h5>
+          <p class="text-white opacity-75 small mb-0">Paiement securise</p>
+        </div>
+
+        <div class="card-body p-4">
+
+          <!-- Resume paiement -->
+          <div class="bg-light rounded-3 p-3 mb-4">
+            <div class="text-center mb-2">
+              <div class="text-muted small">Vous payez</div>
+              <div class="fw-bold text-primary" style="font-size:1.8rem">
+                ${{ amount_usd }} USD
+              </div>
+              <div class="text-muted small">
+                ({{ amount_xaf|floatformat:0 }} XAF — taux : 1 USD = 600 XAF)
+              </div>
+            </div>
+            <hr class="my-2">
+            <div class="text-center small text-muted">
+              <i class="bi bi-building me-1"></i>{{ booking.room.property.name }}<br>
+              Ref : {{ booking.reference }}
+            </div>
+          </div>
+
+          <!-- Formulaire compte PayPal simule -->
+          <form method="post" action="{% url 'payments:paypal_capture' order_id=order_id %}">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Email PayPal</label>
+              <input type="email" name="paypal_email" class="form-control"
+                     value="buyer@test.com" placeholder="votre@paypal.com">
+              <div class="form-text">
+                Comptes test :
+                <code style="cursor:pointer" onclick="this.closest('div').previousElementSibling.value=this.textContent">buyer@test.com</code> (succes) /
+                <code style="cursor:pointer" onclick="this.closest('div').previousElementSibling.value=this.textContent">fail@test.com</code> (echec)
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold small">Mot de passe PayPal</label>
+              <input type="password" class="form-control" value="simulation123"
+                     placeholder="Mot de passe" readonly>
+              <div class="form-text text-success">
+                <i class="bi bi-lock-fill me-1"></i>Connexion simulee — aucun vrai compte requis
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3"
+                    style="background:#0070ba;border-color:#0070ba">
+              <i class="bi bi-paypal me-2"></i>Payer maintenant
+            </button>
+          </form>
+
+          <div class="mt-3 text-center">
+            <a href="{% url 'payments:choose' booking_ref=booking.reference %}"
+               class="text-muted small text-decoration-none">
+              <i class="bi bi-arrow-left me-1"></i>Choisir une autre methode
+            </a>
+          </div>
+        </div>
+
+        <div class="card-footer bg-light border-0 py-2 text-center">
+          <small class="text-muted">
+            <i class="bi bi-shield-lock me-1 text-success"></i>
+            Paiements securises par PayPal. Vos donnees sont protegees.
+          </small>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reservation {{ booking.reference }} | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <!-- En-tete -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+          <a href="{% url 'bookings:my_bookings' %}" class="text-decoration-none text-muted small">
+            <i class="bi bi-arrow-left me-1"></i>Mes reservations
+          </a>
+          <h3 class="fw-bold mb-0 mt-1">
+            Reservation <span class="font-monospace text-primary">{{ booking.reference }}</span>
+          </h3>
+        </div>
+        <div class="d-flex gap-2">
+          <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-printer me-1"></i>Imprimer
+          </button>
+          {% if booking.is_cancellable %}
+          <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelModal">
+            <i class="bi bi-x-circle me-1"></i>Annuler
+          </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Colonne principale -->
+        <div class="col-md-8">
+
+          <!-- Statut -->
+          <div class="card border-0 shadow-sm rounded-4 mb-4 p-4">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0
+                {% if booking.status == 'CONFIRMED' or booking.status == 'CHECKED_IN' %}bg-success
+                {% elif booking.status == 'PENDING' %}bg-warning
+                {% elif booking.status == 'CANCELLED' %}bg-danger
+                {% else %}bg-primary{% endif %} bg-opacity-15"
+                   style="width:56px;height:56px">
+                <i class="bi
+                  {% if booking.status == 'CONFIRMED' %}bi-check-circle-fill text-success
+                  {% elif booking.status == 'PENDING' %}bi-clock-fill text-warning
+                  {% elif booking.status == 'CHECKED_IN' %}bi-door-open-fill text-success
+                  {% elif booking.status == 'CANCELLED' %}bi-x-circle-fill text-danger
+                  {% elif booking.status == 'COMPLETED' %}bi-star-fill text-primary
+                  {% else %}bi-info-circle-fill text-secondary{% endif %} fs-3">
+                </i>
+              </div>
+              <div>
+                <div class="fw-bold fs-5">{{ booking.get_status_display }}</div>
+                <div class="text-muted small">
+                  Reservee le {{ booking.created_at|date:"d F Y a H:i" }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Details du sejour -->
+          <div class="card border-0 shadow-sm rounded-4 mb-4 p-4">
+            <h6 class="fw-bold mb-3 border-bottom pb-2">
+              <i class="bi bi-building me-2 text-primary"></i>Details du sejour
+            </h6>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <div class="text-muted small">Hotel</div>
+                <div class="fw-bold">{{ booking.room.property.name }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Chambre</div>
+                <div class="fw-bold">{{ booking.room.name }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Arrivee</div>
+                <div class="fw-bold">{{ booking.check_in|date:"l d F Y" }}</div>
+                <div class="text-muted small">apres {{ booking.room.property.check_in_time|time:"H:i" }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Depart</div>
+                <div class="fw-bold">{{ booking.check_out|date:"l d F Y" }}</div>
+                <div class="text-muted small">avant {{ booking.room.property.check_out_time|time:"H:i" }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Duree</div>
+                <div class="fw-bold">{{ booking.nights }} nuit{{ booking.nights|pluralize }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Voyageurs</div>
+                <div class="fw-bold">
+                  {{ booking.adults }} adulte{{ booking.adults|pluralize }}
+                  {% if booking.children > 0 %}+ {{ booking.children }} enfant{{ booking.children|pluralize }}{% endif %}
+                </div>
+              </div>
+            </div>
+            {% if booking.special_requests %}
+            <div class="bg-light rounded-3 p-3">
+              <div class="text-muted small fw-semibold mb-1">Demandes speciales</div>
+              <p class="mb-0 small">{{ booking.special_requests }}</p>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Historique -->
+          {% if history %}
+          <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h6 class="fw-bold mb-3 border-bottom pb-2">
+              <i class="bi bi-clock-history me-2 text-primary"></i>Historique
+            </h6>
+            <div class="timeline">
+              {% for h in history %}
+              <div class="d-flex gap-3 mb-3">
+                <div class="d-flex flex-column align-items-center">
+                  <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width:28px;height:28px;min-height:28px">
+                    <i class="bi bi-circle-fill text-white" style="font-size:.4rem"></i>
+                  </div>
+                  {% if not forloop.last %}
+                  <div class="border-start border-2 border-light flex-grow-1" style="min-height:20px"></div>
+                  {% endif %}
+                </div>
+                <div class="pb-2">
+                  <div class="fw-semibold small">{{ h.action }}</div>
+                  {% if h.notes %}<div class="text-muted small">{{ h.notes }}</div>{% endif %}
+                  <div class="text-muted" style="font-size:.7rem">{{ h.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+
+        <!-- Sidebar droite -->
+        <div class="col-md-4">
+
+          <!-- QR Code -->
+          <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-center">
+            <h6 class="fw-bold mb-3">QR Code</h6>
+            {% if qr_code %}
+              <img src="{{ qr_code }}" alt="QR Code" class="img-fluid rounded-3 border p-2" style="max-width:160px">
+              <p class="text-muted small mt-2 mb-0">A presenter a l'arrivee</p>
+            {% else %}
+              <div class="text-muted small">
+                <i class="bi bi-qr-code fs-2 opacity-30 d-block mb-1"></i>
+                Installez qrcode[pil]
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Prix -->
+          <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h6 class="fw-bold mb-3 border-bottom pb-2">Recapitulatif prix</h6>
+            <div class="small">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Sous-total</span>
+                <span>{{ booking.subtotal|floatformat:0 }} XAF</span>
+              </div>
+              {% if booking.extra_fees > 0 %}
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Frais supp.</span>
+                <span>{{ booking.extra_fees|floatformat:0 }} XAF</span>
+              </div>
+              {% endif %}
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Taxes</span>
+                <span>{{ booking.taxes|floatformat:0 }} XAF</span>
+              </div>
+              {% if booking.discount_amount > 0 %}
+              <div class="d-flex justify-content-between mb-1 text-success">
+                <span>Remise</span>
+                <span>-{{ booking.discount_amount|floatformat:0 }} XAF</span>
+              </div>
+              {% endif %}
+              <hr class="my-2">
+              <div class="d-flex justify-content-between fw-bold">
+                <span>Total</span>
+                <span class="text-primary">{{ booking.total_amount|floatformat:0 }} XAF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact hotel -->
+          <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h6 class="fw-bold mb-3">Contact hotel</h6>
+            {% if booking.room.property.phone %}
+            <a href="tel:{{ booking.room.property.phone }}" class="btn btn-sm btn-outline-success w-100 mb-2">
+              <i class="bi bi-telephone me-1"></i>{{ booking.room.property.phone }}
+            </a>
+            {% endif %}
+            {% if booking.room.property.email %}
+            <a href="mailto:{{ booking.room.property.email }}" class="btn btn-sm btn-outline-secondary w-100">
+              <i class="bi bi-envelope me-1"></i>Email
+            </a>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal annulation -->
+{% if booking.is_cancellable %}
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-exclamation-triangle text-warning me-2"></i>Annuler la reservation
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Etes-vous sur de vouloir annuler <strong>{{ booking.reference }}</strong> ?</p>
+        <form method="post" action="{% url 'bookings:cancel' booking.reference %}" id="cancelForm">
+          {% csrf_token %}
+          <textarea name="reason" class="form-control" rows="2"
+                    placeholder="Raison de l'annulation (optionnel)"></textarea>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Non, garder</button>
+        <button type="submit" form="cancelForm" class="btn btn-danger px-4">
+          <i class="bi bi-x-circle me-2"></i>Oui, annuler
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

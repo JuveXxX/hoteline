@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Utilisateurs — Administration{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+      <h4 class="fw-bold mb-1"><i class="bi bi-people me-2 text-primary"></i>Utilisateurs</h4>
+      <p class="text-muted small mb-0">{{ page_obj.paginator.count }} utilisateurs</p>
+    </div>
+    <a href="{% url 'dashboard:admin' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Tableau de bord
+    </a>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">Recherche</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="q" class="form-control border-0 bg-light"
+                 placeholder="Nom, email..." value="{{ f_search }}">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Role</label>
+        <select name="role" class="form-select border-0 bg-light">
+          <option value="">Tous</option>
+          {% for val, label in roles %}
+          <option value="{{ val }}" {% if f_role == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th class="px-4 py-3 small">Utilisateur</th>
+            <th class="small">Role</th>
+            <th class="small">Telephone</th>
+            <th class="small">Statut</th>
+            <th class="small">Inscription</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in page_obj %}
+          <tr>
+            <td class="px-4">
+              <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                     style="width:36px;height:36px;font-size:.85rem">
+                  {{ u.first_name|first|upper }}{{ u.last_name|first|upper }}
+                </div>
+                <div>
+                  <div class="fw-semibold small">{{ u.get_full_name }}</div>
+                  <div class="text-muted" style="font-size:.75rem">{{ u.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge
+                {% if u.role == 'ADMIN' %}bg-danger
+                {% elif u.role == 'HOTELIER' %}bg-success
+                {% else %}bg-primary{% endif %} bg-opacity-75" style="font-size:.7rem">
+                {{ u.get_role_display }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ u.phone|default:"—" }}</td>
+            <td>
+              {% if u.is_active %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:.7rem">
+                <i class="bi bi-check me-1"></i>Actif
+              </span>
+              {% else %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size:.7rem">
+                Desactive
+              </span>
+              {% endif %}
+              {% if u.is_verified %}
+              <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" style="font-size:.7rem">
+                <i class="bi bi-patch-check me-1"></i>Verifie
+              </span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ u.date_joined|date:"d/m/Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center py-4 text-muted">Aucun utilisateur</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-white border-top-0 py-3">
+      <nav class="d-flex justify-content-center">
+        <ul class="pagination pagination-sm mb-0">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link border-0"
+               href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link border-0">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+              <a class="page-link border-0" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+            </li>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link border-0"
+               href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

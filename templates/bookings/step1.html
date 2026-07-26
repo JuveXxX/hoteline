@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Etape 1 — Dates de sejour | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Fil d'ariane + progression -->
+  <div class="mb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item">
+          <a href="{% url 'properties:detail' property.slug %}" class="text-decoration-none">{{ property.name }}</a>
+        </li>
+        <li class="breadcrumb-item active">Reservation</li>
+      </ol>
+    </nav>
+
+    <!-- Stepper -->
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+              style="width:32px;height:32px">1</span>
+        <span class="fw-semibold small">Votre sejour</span>
+      </div>
+      <div class="flex-grow-1 border-top border-2 border-muted mx-2" style="max-width:60px"></div>
+      <div class="d-flex align-items-center gap-2 opacity-40">
+        <span class="badge bg-secondary rounded-circle d-flex align-items-center justify-content-center"
+              style="width:32px;height:32px">2</span>
+        <span class="small">Vos informations</span>
+      </div>
+      <div class="flex-grow-1 border-top border-2 border-muted mx-2" style="max-width:60px"></div>
+      <div class="d-flex align-items-center gap-2 opacity-40">
+        <span class="badge bg-secondary rounded-circle d-flex align-items-center justify-content-center"
+              style="width:32px;height:32px">3</span>
+        <span class="small">Paiement</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Formulaire principal -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+          <h4 class="fw-bold mb-0">
+            <i class="bi bi-calendar3 me-2 text-primary"></i>Choisissez vos dates
+          </h4>
+          <p class="text-muted small mt-1 mb-3">
+            Reservation pour : <strong>{{ room.name }}</strong> — {{ property.name }}
+          </p>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" id="step1Form" novalidate>
+            {% csrf_token %}
+
+            <!-- Dates -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-calendar-check text-success me-1"></i>Date d'arrivee *
+                </label>
+                {{ form.check_in }}
+                {% if form.check_in.errors %}
+                  <div class="text-danger small mt-1">{{ form.check_in.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-calendar-x text-danger me-1"></i>Date de depart *
+                </label>
+                {{ form.check_out }}
+                {% if form.check_out.errors %}
+                  <div class="text-danger small mt-1">{{ form.check_out.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Nombre de voyageurs -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-person-fill text-primary me-1"></i>Adultes *
+                </label>
+                {{ form.adults }}
+                <div class="form-text">Maximum : {{ room.max_adults }} adulte{{ room.max_adults|pluralize }}</div>
+                {% if form.adults.errors %}
+                  <div class="text-danger small mt-1">{{ form.adults.errors.0 }}</div>
+                {% endif %}
+              </div>
+              {% if room.max_children > 0 %}
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-people text-primary me-1"></i>Enfants
+                </label>
+                {{ form.children }}
+                <div class="form-text">Maximum : {{ room.max_children }} enfant{{ room.max_children|pluralize }}</div>
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Infos chambre -->
+            <div class="alert alert-light border rounded-3 mb-4">
+              <div class="row g-2 small">
+                <div class="col-6">
+                  <i class="bi bi-moon text-primary me-1"></i>
+                  <strong>Lit :</strong> {{ room.get_bed_type_display }}
+                </div>
+                {% if room.size_sqm %}
+                <div class="col-6">
+                  <i class="bi bi-aspect-ratio text-primary me-1"></i>
+                  <strong>Surface :</strong> {{ room.size_sqm }} m²
+                </div>
+                {% endif %}
+                <div class="col-6">
+                  <i class="bi bi-clock text-success me-1"></i>
+                  <strong>Arrivee :</strong> apres {{ property.check_in_time|time:"H:i" }}
+                </div>
+                <div class="col-6">
+                  <i class="bi bi-clock-history text-danger me-1"></i>
+                  <strong>Depart :</strong> avant {{ property.check_out_time|time:"H:i" }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Code promo -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold small">
+                <i class="bi bi-tag me-1 text-warning"></i>Code promo (optionnel)
+              </label>
+              <div class="input-group" style="max-width:320px">
+                {{ form.promo_code }}
+                <button type="submit" name="check_promo" class="btn btn-outline-warning fw-semibold">
+                  Appliquer
+                </button>
+              </div>
+              {% if promo_error %}
+                <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ promo_error }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Erreurs globales -->
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3 d-flex gap-2">
+              <i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i>
+              <span>{{ form.non_field_errors.0 }}</span>
+            </div>
+            {% endif %}
+
+            <!-- Recap prix dynamique -->
+            <div id="priceRecap" class="bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded-3 p-3 mb-4 {% if not price_info %}d-none{% endif %}">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="text-muted small" id="nightsLabel">
+                    {% if price_info %}{{ price_info.nights }} nuit{% if price_info.nights > 1 %}s{% endif %}{% endif %}
+                  </span>
+                  <div class="fw-bold text-primary fs-4" id="totalLabel">
+                    {% if price_info %}{{ price_info.total|floatformat:0 }} XAF{% endif %}
+                  </div>
+                  <small class="text-muted" id="taxLabel">
+                    {% if price_info %}dont {{ price_info.taxes|floatformat:0 }} XAF de taxes{% endif %}
+                  </small>
+                </div>
+                <i class="bi bi-calculator text-primary fs-2 opacity-50"></i>
+              </div>
+            </div>
+
+            <button type="submit" name="next" class="btn btn-primary btn-lg w-100 fw-bold py-3">
+              Continuer — Informations personnelles
+              <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Politique annulation -->
+      {% if property.cancellation_policy %}
+      <div class="alert alert-info rounded-4 mt-3 d-flex gap-2">
+        <i class="bi bi-info-circle-fill flex-shrink-0 mt-1 text-info"></i>
+        <div><strong>Politique d'annulation :</strong> {{ property.cancellation_policy }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar recap -->
+    <div class="col-lg-4">
+      {% if price_info %}
+        {% include 'bookings/partials/recap_sidebar.html' %}
+      {% else %}
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center text-muted">
+          <i class="bi bi-calculator fs-1 mb-2 opacity-30"></i>
+          <p class="mb-0 small">Le recapitulatif apparaitra apres la saisie des dates</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const today = new Date().toISOString().split('T')[0];
+const checkinInput  = document.getElementById('id_check_in');
+const checkoutInput = document.getElementById('id_check_out');
+const roomId = {{ room.id }};
+
+checkinInput.min  = today;
+checkoutInput.min = today;
+
+// Sync checkout min = checkin + 1 jour
+checkinInput.addEventListener('change', function() {
+  const d = new Date(this.value);
+  d.setDate(d.getDate() + 1);
+  checkoutInput.min = d.toISOString().split('T')[0];
+  if (checkoutInput.value && checkoutInput.value <= this.value) {
+    checkoutInput.value = d.toISOString().split('T')[0];
+  }
+  recalcPrice();
+});
+checkoutInput.addEventListener('change', recalcPrice);
+document.getElementById('id_adults').addEventListener('change', recalcPrice);
+
+function recalcPrice() {
+  const ci = checkinInput.value;
+  const co = checkoutInput.value;
+  const adults = document.getElementById('id_adults').value;
+  const children = document.getElementById('id_children') ? document.getElementById('id_children').value : 0;
+
+  if (!ci || !co) return;
+
+  fetch(`/reservations/api/prix/?room_id=${roomId}&checkin=${ci}&checkout=${co}&adults=${adults}&children=${children}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) {
+        document.getElementById('priceRecap').classList.add('d-none');
+        return;
+      }
+      document.getElementById('priceRecap').classList.remove('d-none');
+      document.getElementById('nightsLabel').textContent = data.nights + ' nuit' + (data.nights > 1 ? 's' : '');
+      document.getElementById('totalLabel').textContent  = parseInt(data.total).toLocaleString('fr-FR') + ' XAF';
+      document.getElementById('taxLabel').textContent    = 'dont ' + parseInt(data.taxes).toLocaleString('fr-FR') + ' XAF de taxes';
+    })
+    .catch(() => {});
+}
+</script>
+{% endblock %}

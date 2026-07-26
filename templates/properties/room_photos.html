@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Photos — {{ room.name }} | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="mb-4">
+    <a href="{% url 'properties:manage_property' property.slug %}" class="text-decoration-none text-muted small">
+      <i class="bi bi-arrow-left me-1"></i>{{ property.name }}
+    </a>
+    <h3 class="fw-bold mb-0 mt-1"><i class="bi bi-images me-2 text-primary"></i>Photos — {{ room.name }}</h3>
+  </div>
+
+  <div class="row g-4">
+    <!-- Upload -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-cloud-upload me-2 text-primary"></i>Ajouter une photo</h6>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            {{ form.image }}
+            {% if form.image.errors %}<div class="text-danger small">{{ form.image.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Legende</label>
+            {{ form.caption }}
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Ordre</label>
+              {{ form.order }}
+            </div>
+            <div class="col-6 d-flex align-items-end pb-2">
+              <div class="form-check">
+                {{ form.is_main }}
+                <label class="form-check-label small" for="id_is_main">Principale</label>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 fw-semibold">
+            <i class="bi bi-plus-circle me-2"></i>Ajouter
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Galerie -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h6 class="fw-bold mb-3">{{ photos.count }} photo{{ photos.count|pluralize }}</h6>
+        {% if photos %}
+        <div class="row g-3">
+          {% for photo in photos %}
+          <div class="col-md-4 col-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+              <div class="position-relative" style="aspect-ratio:4/3">
+                <img src="{{ photo.image.url }}" class="w-100 h-100 object-fit-cover" alt="">
+                {% if photo.is_main %}
+                <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2">
+                  <i class="bi bi-star-fill me-1"></i>Principale
+                </span>
+                {% endif %}
+              </div>
+              <div class="card-body p-2">
+                <form method="post" action="{% url 'properties:room_photo_delete' property.slug room.id photo.id %}"
+                      onsubmit="return confirm('Supprimer ?')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm w-100" style="font-size:.7rem">
+                    <i class="bi bi-trash me-1"></i>Supprimer
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-images fs-1 opacity-30 d-block mb-2"></i>
+          Aucune photo pour cette chambre.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

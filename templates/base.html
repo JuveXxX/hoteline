@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HotelCongo — Réservation d'hôtels au Congo Brazzaville{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Réservez vos hôtels et appartements au Congo Brazzaville. Paiement MTN Money, Airtel Money, PayPal et carte bancaire.{% endblock %}">
+
+  <!-- Bootstrap 5 CSS (local) -->
+  <link rel="stylesheet" href="{% load static %}{% static 'bootstrap/css/bootstrap.min.css' %}">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap-icons.min.css' %}">
+  <!-- CSS personnalisé -->
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- Navbar -->
+  {% include 'partials/navbar.html' %}
+
+  <!-- Messages flash -->
+  {% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show d-flex align-items-center" role="alert">
+      {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+      {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill me-2"></i>
+      {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+      <span>{{ message|safe }}</span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Contenu principal -->
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  {% include 'partials/footer.html' %}
+
+  <!-- Bootstrap 5 JS (local) -->
+  <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <!-- JS personnalisé -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

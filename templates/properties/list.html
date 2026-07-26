@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Recherche hotels — HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+  <div class="row g-4">
+
+    <!-- SIDEBAR FILTRES -->
+    <div class="col-lg-3">
+      <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 75px;">
+        <div class="card-header bg-white border-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0"><i class="bi bi-funnel me-2 text-primary"></i>Filtres</h6>
+          <a href="{% url 'properties:list' %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+            <i class="bi bi-x me-1"></i>Effacer
+          </a>
+        </div>
+
+        <div class="card-body px-4 pb-4">
+          <form method="get" id="filterForm">
+
+            <!-- Recherche textuelle -->
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Recherche</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-0 bg-light"
+                       placeholder="Nom, quartier..." value="{{ f_search }}">
+              </div>
+            </div>
+
+            <!-- Ville -->
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Ville</label>
+              <select name="ville" class="form-select border-0 bg-light">
+                <option value="">Toutes les villes</option>
+                {% for city in "Brazzaville,Pointe-Noire,Dolisie,Nkayi,Impfondo,Ouesso,Madingou,Sibiti,Gamboma"|split:"," %}
+                <option value="{{ city }}" {% if f_ville == city %}selected{% endif %}>{{ city }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Type d'etablissement -->
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Type</label>
+              <div class="d-flex flex-column gap-2">
+                {% for val, label in property_types %}
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="type"
+                         id="type_{{ val }}" value="{{ val }}"
+                         {% if f_type == val %}checked{% endif %}>
+                  <label class="form-check-label small" for="type_{{ val }}">{{ label }}</label>
+                </div>
+                {% endfor %}
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="type" id="type_all" value=""
+                         {% if not f_type %}checked{% endif %}>
+                  <label class="form-check-label small" for="type_all">Tous les types</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Etoiles -->
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Categorie</label>
+              <div class="d-flex flex-column gap-2">
+                {% for s in "5,4,3,2,1"|split:"," %}
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="etoiles"
+                         id="star_{{ s }}" value="{{ s }}"
+                         {% if f_etoiles == s %}checked{% endif %}>
+                  <label class="form-check-label small" for="star_{{ s }}">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= s|add:0 %}
+                        <i class="bi bi-star-fill text-warning" style="font-size:.75rem"></i>
+                      {% else %}
+                        <i class="bi bi-star text-muted" style="font-size:.75rem"></i>
+                      {% endif %}
+                    {% endfor %}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Budget -->
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Budget par nuit (XAF)</label>
+              <div class="row g-2">
+                <div class="col-6">
+                  <input type="number" name="prix_min" class="form-control form-control-sm border-0 bg-light"
+                         placeholder="Min" value="{{ f_prix_min }}" min="0" step="1000">
+                </div>
+                <div class="col-6">
+                  <input type="number" name="prix_max" class="form-control form-control-sm border-0 bg-light"
+                         placeholder="Max" value="{{ f_prix_max }}" min="0" step="1000">
+                </div>
+              </div>
+              <!-- Slider rapide -->
+              <div class="d-flex gap-1 mt-2 flex-wrap">
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-sm py-0 px-2"
+                        onclick="setPrix(0,50000)" style="font-size:.7rem">-50k</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-sm py-0 px-2"
+                        onclick="setPrix(50000,100000)" style="font-size:.7rem">50-100k</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-sm py-0 px-2"
+                        onclick="setPrix(100000,200000)" style="font-size:.7rem">100-200k</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary btn-sm py-0 px-2"
+                        onclick="setPrix(200000,'')" style="font-size:.7rem">200k+</button>
+              </div>
+            </div>
+
+            <!-- Equipements -->
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Equipements</label>
+              <div class="d-flex flex-column gap-1" style="max-height:200px;overflow-y:auto">
+                {% for am in amenities %}
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox"
+                         name="equipements" value="{{ am.id }}"
+                         id="am_{{ am.id }}"
+                         {% if am.id|stringformat:"s" in f_amenities %}checked{% endif %}>
+                  <label class="form-check-label small" for="am_{{ am.id }}">
+                    <i class="{{ am.icon }} me-1 text-primary"></i>{{ am.name }}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 fw-semibold">
+              <i class="bi bi-search me-2"></i>Appliquer les filtres
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTATS -->
+    <div class="col-lg-9">
+
+      <!-- Barre de resultats -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+          <h5 class="fw-bold mb-1">
+            <span class="text-primary">{{ total }}</span> etablissement{{ total|pluralize }} trouves
+          </h5>
+          {% if f_ville %}
+          <small class="text-muted">
+            <i class="bi bi-geo-alt-fill me-1 text-danger"></i>{{ f_ville }}
+            {% if f_checkin and f_checkout %}
+              &bull; {{ f_checkin }} au {{ f_checkout }}
+            {% endif %}
+          </small>
+          {% endif %}
+        </div>
+
+        <!-- Tri -->
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-muted small">Trier par :</span>
+          <select name="tri" class="form-select form-select-sm border-0 bg-light"
+                  style="width:auto" onchange="applySort(this.value)">
+            <option value="pertinence" {% if f_tri == 'pertinence' %}selected{% endif %}>Pertinence</option>
+            <option value="prix_asc" {% if f_tri == 'prix_asc' %}selected{% endif %}>Prix croissant</option>
+            <option value="prix_desc" {% if f_tri == 'prix_desc' %}selected{% endif %}>Prix decroissant</option>
+            <option value="etoiles" {% if f_tri == 'etoiles' %}selected{% endif %}>Etoiles</option>
+            <option value="note" {% if f_tri == 'note' %}selected{% endif %}>Meilleure note</option>
+          </select>
+
+          <!-- Bascule vue grille / liste -->
+          <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-outline-secondary active" id="gridView" onclick="setView('grid')">
+              <i class="bi bi-grid-3x3-gap"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="listView" onclick="setView('list')">
+              <i class="bi bi-list-ul"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtres actifs (chips) -->
+      {% if f_ville or f_type or f_etoiles or f_prix_min or f_prix_max or f_search %}
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <span class="text-muted small align-self-center">Filtres actifs :</span>
+        {% if f_ville %}
+        <a href="?{% for key, val in request.GET.items %}{% if key != 'ville' %}{{ key }}={{ val }}&{% endif %}{% endfor %}"
+           class="badge bg-primary text-decoration-none px-3 py-2">
+          <i class="bi bi-geo-alt me-1"></i>{{ f_ville }} <i class="bi bi-x ms-1"></i>
+        </a>
+        {% endif %}
+        {% if f_type %}
+        <a href="?{% for key, val in request.GET.items %}{% if key != 'type' %}{{ key }}={{ val }}&{% endif %}{% endfor %}"
+           class="badge bg-success text-decoration-none px-3 py-2">
+          {{ f_type }} <i class="bi bi-x ms-1"></i>
+        </a>
+        {% endif %}
+        {% if f_etoiles %}
+        <a href="?{% for key, val in request.GET.items %}{% if key != 'etoiles' %}{{ key }}={{ val }}&{% endif %}{% endfor %}"
+           class="badge bg-warning text-dark text-decoration-none px-3 py-2">
+          {{ f_etoiles }} etoiles <i class="bi bi-x ms-1"></i>
+        </a>
+        {% endif %}
+        {% if f_prix_min or f_prix_max %}
+        <span class="badge bg-info text-dark px-3 py-2">
+          Budget : {{ f_prix_min|default:"0" }} — {{ f_prix_max|default:"max" }} XAF
+        </span>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Grille de resultats -->
+      {% if page_obj %}
+      <div class="row g-4" id="resultsGrid">
+        {% for prop in page_obj %}
+        {% include 'partials/property_card.html' with property=prop %}
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-5 d-flex justify-content-center" aria-label="Pagination">
+        <ul class="pagination pagination-lg">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link rounded-start-4 border-0 shadow-sm"
+               href="?{% for key, val in request.GET.items %}{% if key != 'page' %}{{ key }}={{ val }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+              <span class="page-link border-0">{{ num }}</span>
+            </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+              <a class="page-link border-0 shadow-sm"
+                 href="?{% for key, val in request.GET.items %}{% if key != 'page' %}{{ key }}={{ val }}&{% endif %}{% endfor %}page={{ num }}">
+                {{ num }}
+              </a>
+            </li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link rounded-end-4 border-0 shadow-sm"
+               href="?{% for key, val in request.GET.items %}{% if key != 'page' %}{{ key }}={{ val }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <!-- Aucun resultat -->
+      <div class="text-center py-5">
+        <i class="bi bi-building-x text-muted" style="font-size:5rem;opacity:.3"></i>
+        <h4 class="fw-bold mt-3 text-muted">Aucun etablissement trouve</h4>
+        <p class="text-muted mb-4">Essayez de modifier vos criteres de recherche</p>
+        <a href="{% url 'properties:list' %}" class="btn btn-primary px-4">
+          <i class="bi bi-arrow-clockwise me-2"></i>Reinitialiser la recherche
+        </a>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setPrix(min, max) {
+  document.querySelector('input[name="prix_min"]').value = min || '';
+  document.querySelector('input[name="prix_max"]').value = max || '';
+}
+
+function applySort(val) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('tri', val);
+  window.location.href = url.toString();
+}
+
+function setView(type) {
+  const grid = document.getElementById('resultsGrid');
+  if (type === 'list') {
+    grid.querySelectorAll('.col-lg-4').forEach(el => {
+      el.className = 'col-12';
+      const card = el.querySelector('.property-card');
+      if (card) card.classList.add('flex-row');
+    });
+    document.getElementById('listView').classList.add('active');
+    document.getElementById('gridView').classList.remove('active');
+  } else {
+    grid.querySelectorAll('.col-12').forEach(el => {
+      el.className = 'col-lg-4 col-md-6';
+      const card = el.querySelector('.property-card');
+      if (card) card.classList.remove('flex-row');
+    });
+    document.getElementById('gridView').classList.add('active');
+    document.getElementById('listView').classList.remove('active');
+  }
+}
+
+// Filtre auto-submit au changement de ville
+document.querySelector('select[name="ville"]').addEventListener('change', function() {
+  document.getElementById('filterForm').submit();
+});
+</script>
+{% endblock %}

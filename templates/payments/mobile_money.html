@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Paiement Mobile Money | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+
+      <!-- Badge simulation -->
+      <div class="alert alert-warning rounded-4 d-flex gap-2 mb-4 py-2">
+        <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+        <div class="small">
+          <strong>Mode simulation</strong> — Utilisez les numeros de test ci-dessous.
+          Aucun vrai paiement ne sera effectue.
+        </div>
+      </div>
+
+      <div class="card border-0 shadow rounded-4 overflow-hidden">
+
+        <!-- En-tete -->
+        <div class="card-header border-0 py-4 px-4"
+             style="background: linear-gradient(135deg, #ffcb00, #ff9500)">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center shadow"
+                 style="width:52px;height:52px">
+              <i class="bi bi-phone-fill text-warning fs-3"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0 text-dark">Paiement Mobile Money</h5>
+              <p class="mb-0 text-dark opacity-75 small">Congo Brazzaville (+242)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+
+          <!-- Montant -->
+          <div class="bg-light rounded-3 p-3 mb-4 text-center">
+            <div class="text-muted small">Montant a payer</div>
+            <div class="fw-bold text-primary" style="font-size:2rem">
+              {{ booking.total_amount|floatformat:0 }} XAF
+            </div>
+            <div class="text-muted small">
+              Reservation <strong>{{ booking.reference }}</strong> —
+              {{ booking.room.property.name }}
+            </div>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+
+            <!-- Choix MTN / Airtel -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Operateur</label>
+              <div class="row g-3">
+                <div class="col-6">
+                  <label for="mtn" class="operator-card d-block" style="cursor:pointer">
+                    <input type="radio" name="method" id="mtn" value="MTN_MONEY"
+                           class="d-none" {% if pay_method == 'MTN_MONEY' %}checked{% endif %}>
+                    <div class="card border-2 rounded-4 p-3 text-center operator-box
+                                {% if pay_method == 'MTN_MONEY' %}border-warning bg-warning bg-opacity-10{% endif %}">
+                      <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-2"
+                           style="width:44px;height:44px;background:#ffcb00">
+                        <i class="bi bi-phone-fill text-dark"></i>
+                      </div>
+                      <div class="fw-bold small">MTN Money</div>
+                      <div class="text-muted" style="font-size:.7rem">+242 06X</div>
+                    </div>
+                  </label>
+                </div>
+                <div class="col-6">
+                  <label for="airtel" class="operator-card d-block" style="cursor:pointer">
+                    <input type="radio" name="method" id="airtel" value="AIRTEL_MONEY"
+                           class="d-none" {% if pay_method == 'AIRTEL_MONEY' %}checked{% endif %}>
+                    <div class="card border-2 rounded-4 p-3 text-center operator-box">
+                      <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-2"
+                           style="width:44px;height:44px;background:#e31837">
+                        <i class="bi bi-phone-fill text-white"></i>
+                      </div>
+                      <div class="fw-bold small">Airtel Money</div>
+                      <div class="text-muted" style="font-size:.7rem">+242 05X</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Numero de telephone -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-phone me-1 text-warning"></i>Numero Mobile Money
+              </label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-light border-0 fw-semibold">+242</span>
+                <input type="tel" name="phone" class="form-control border-0 bg-light fs-5"
+                       placeholder="06X XXX XXX" id="phoneInput" maxlength="15"
+                       pattern="[+0-9 ]{9,15}">
+              </div>
+              <div class="form-text">
+                Le numero associe a votre compte MTN Money ou Airtel Money.
+              </div>
+            </div>
+
+            <!-- Numeros de test -->
+            <div class="accordion mb-4" id="testNumbers">
+              <div class="accordion-item border rounded-3">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed small py-2 rounded-3" type="button"
+                          data-bs-toggle="collapse" data-bs-target="#testNums">
+                    <i class="bi bi-bug me-2 text-muted"></i>Numeros de test disponibles
+                  </button>
+                </h2>
+                <div id="testNums" class="accordion-collapse collapse">
+                  <div class="accordion-body py-2">
+                    <div class="table-responsive">
+                      <table class="table table-sm table-borderless mb-0 small">
+                        <tbody>
+                          <tr>
+                            <td><code class="test-num" style="cursor:pointer">+242060000001</code></td>
+                            <td><span class="badge bg-success">Succes</span></td>
+                            <td class="text-muted">Paiement reussi</td>
+                          </tr>
+                          <tr>
+                            <td><code class="test-num" style="cursor:pointer">+242060000002</code></td>
+                            <td><span class="badge bg-danger">Echec</span></td>
+                            <td class="text-muted">Solde insuffisant</td>
+                          </tr>
+                          <tr>
+                            <td><code class="test-num" style="cursor:pointer">+242060000003</code></td>
+                            <td><span class="badge bg-secondary">Timeout</span></td>
+                            <td class="text-muted">Pas de reponse USSD</td>
+                          </tr>
+                          <tr>
+                            <td><code class="test-num" style="cursor:pointer">+242050000001</code></td>
+                            <td><span class="badge bg-success">Succes</span></td>
+                            <td class="text-muted">Airtel — reussi</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="text-muted mb-0 mt-1" style="font-size:.7rem">
+                      Cliquez sur un numero pour le copier dans le champ.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold text-dark py-3">
+              <i class="bi bi-send-fill me-2"></i>Envoyer la demande de paiement
+            </button>
+          </form>
+
+          <div class="mt-3 text-center">
+            <a href="{% url 'payments:choose' booking_ref=booking.reference %}"
+               class="text-muted small text-decoration-none">
+              <i class="bi bi-arrow-left me-1"></i>Choisir une autre methode
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Clic sur numero de test -> remplit le champ
+document.querySelectorAll('.test-num').forEach(function(el) {
+  el.addEventListener('click', function() {
+    document.getElementById('phoneInput').value = this.textContent;
+    document.getElementById('testNums').classList.remove('show');
+  });
+});
+
+// Changement d'operateur -> style visuel
+document.querySelectorAll('.operator-card input').forEach(function(radio) {
+  radio.addEventListener('change', function() {
+    document.querySelectorAll('.operator-box').forEach(b => {
+      b.classList.remove('border-warning','bg-warning','bg-opacity-10',
+                         'border-danger','bg-danger');
+    });
+    const box = this.closest('.operator-card').querySelector('.operator-box');
+    if (this.value === 'MTN_MONEY') {
+      box.classList.add('border-warning','bg-warning','bg-opacity-10');
+    } else {
+      box.classList.add('border-danger');
+      box.style.background = '#fff5f5';
+    }
+  });
+});
+</script>
+{% endblock %}

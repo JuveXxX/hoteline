@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Etape 2 — Vos informations | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Stepper -->
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <div class="d-flex align-items-center gap-2 opacity-50">
+      <span class="badge bg-success rounded-circle d-flex align-items-center justify-content-center"
+            style="width:32px;height:32px"><i class="bi bi-check"></i></span>
+      <span class="small">Votre sejour</span>
+    </div>
+    <div class="flex-grow-1 border-top border-2 border-success mx-2" style="max-width:60px"></div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+            style="width:32px;height:32px">2</span>
+      <span class="fw-semibold small">Vos informations</span>
+    </div>
+    <div class="flex-grow-1 border-top border-2 border-muted mx-2" style="max-width:60px"></div>
+    <div class="d-flex align-items-center gap-2 opacity-40">
+      <span class="badge bg-secondary rounded-circle d-flex align-items-center justify-content-center"
+            style="width:32px;height:32px">3</span>
+      <span class="small">Paiement</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+          <h4 class="fw-bold mb-1">
+            <i class="bi bi-person-badge me-2 text-primary"></i>Informations du voyageur
+          </h4>
+          <p class="text-muted small mb-3">Ces informations figureront sur votre confirmation de reservation.</p>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Identite -->
+            <h6 class="fw-semibold text-muted mb-3 border-bottom pb-2">
+              <i class="bi bi-person me-1"></i>Identite
+            </h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Prenom *</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Nom *</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">
+                  <i class="bi bi-envelope me-1 text-primary"></i>Email *
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                <div class="form-text">La confirmation sera envoyee a cette adresse.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">
+                  <i class="bi bi-phone me-1 text-primary"></i>Telephone *
+                </label>
+                {{ form.phone }}
+                {% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <!-- Piece d'identite -->
+            <h6 class="fw-semibold text-muted mb-3 border-bottom pb-2">
+              <i class="bi bi-card-text me-1"></i>Piece d'identite <span class="fw-normal">(optionnel)</span>
+            </h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-5">
+                <label class="form-label fw-semibold small">Type de document</label>
+                {{ form.id_type }}
+              </div>
+              <div class="col-md-7">
+                <label class="form-label fw-semibold small">Numero</label>
+                {{ form.id_number }}
+              </div>
+            </div>
+
+            <!-- Demandes speciales -->
+            <h6 class="fw-semibold text-muted mb-3 border-bottom pb-2">
+              <i class="bi bi-chat-dots me-1"></i>Demandes speciales <span class="fw-normal">(optionnel)</span>
+            </h6>
+            <div class="mb-4">
+              {{ form.special_requests }}
+              <div class="form-text">
+                Les demandes speciales ne sont pas garanties mais nous ferons notre possible.
+              </div>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <!-- Boutons navigation -->
+            <div class="d-flex gap-3">
+              <a href="{% url 'bookings:create' room.id %}" class="btn btn-outline-secondary px-4">
+                <i class="bi bi-arrow-left me-2"></i>Retour
+              </a>
+              <button type="submit" class="btn btn-primary btn-lg flex-grow-1 fw-bold py-2">
+                Continuer — Paiement <i class="bi bi-arrow-right ms-2"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      {% include 'bookings/partials/recap_sidebar.html' %}
+    </div>
+  </div>
+</div>
+{% endblock %}

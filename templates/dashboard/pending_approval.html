@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Compte en attente — HotelCongo{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+      <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4"
+           style="width:96px;height:96px">
+        <i class="bi bi-hourglass-split text-warning" style="font-size:3rem"></i>
+      </div>
+      <h3 class="fw-bold mb-3">Votre compte est en attente</h3>
+      <p class="text-muted mb-4">
+        Votre demande d'inscription en tant qu'hotelier est en cours d'examen par notre equipe.
+        Vous recevrez un email de confirmation sous <strong>24 a 48 heures</strong>.
+      </p>
+      <div class="card border-0 shadow-sm rounded-4 p-4 text-start mb-4">
+        <h6 class="fw-bold mb-3">Ce qui se passe ensuite :</h6>
+        <div class="d-flex gap-3 mb-2">
+          <i class="bi bi-1-circle-fill text-primary flex-shrink-0 mt-1"></i>
+          <span class="small">Notre equipe verifie vos informations (RCCM, NIF)</span>
+        </div>
+        <div class="d-flex gap-3 mb-2">
+          <i class="bi bi-2-circle-fill text-primary flex-shrink-0 mt-1"></i>
+          <span class="small">Vous recevez un email d'approbation ou de demande d'informations</span>
+        </div>
+        <div class="d-flex gap-3">
+          <i class="bi bi-3-circle-fill text-primary flex-shrink-0 mt-1"></i>
+          <span class="small">Apres approbation, vous accedez au tableau de bord et pouvez ajouter vos etablissements</span>
+        </div>
+      </div>
+      <div class="d-flex gap-3 justify-content-center">
+        <a href="{% url 'properties:home' %}" class="btn btn-outline-primary px-4">
+          <i class="bi bi-house me-2"></i>Accueil
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-primary px-4">
+          <i class="bi bi-person me-2"></i>Mon profil
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

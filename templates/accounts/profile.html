@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon profil — HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- Sidebar profil -->
+    <div class="col-lg-3">
+      <div class="card border-0 shadow-sm rounded-4 text-center p-4">
+        <!-- Avatar -->
+        <div class="position-relative d-inline-block mx-auto mb-3">
+          {% if user.avatar %}
+            <img src="{{ user.avatar.url }}" class="rounded-circle" width="100" height="100"
+                 style="object-fit:cover;border:3px solid var(--bs-primary)" alt="Avatar">
+          {% else %}
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto fw-bold fs-2"
+                 style="width:100px;height:100px;border:3px solid var(--bs-primary)">
+              {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+            </div>
+          {% endif %}
+        </div>
+
+        <h5 class="fw-bold mb-0">{{ user.get_full_name }}</h5>
+        <span class="badge bg-primary mt-1">{{ user.get_role_display }}</span>
+        {% if user.is_verified %}
+          <div class="mt-2"><small class="text-success"><i class="bi bi-patch-check-fill me-1"></i>Email vérifié</small></div>
+        {% else %}
+          <div class="mt-2"><small class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>Email non vérifié</small></div>
+        {% endif %}
+
+        <hr>
+
+        <!-- Navigation sidebar -->
+        <div class="list-group list-group-flush text-start">
+          <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action active border-0 rounded-3 mb-1">
+            <i class="bi bi-person me-2"></i>Mon profil
+          </a>
+          {% if user.is_client %}
+          <a href="{% url 'bookings:my_bookings' %}" class="list-group-item list-group-item-action border-0 rounded-3 mb-1">
+            <i class="bi bi-calendar-check me-2"></i>Mes réservations
+          </a>
+          {% endif %}
+          {% if user.is_hotelier %}
+          <a href="{% url 'dashboard:hotelier' %}" class="list-group-item list-group-item-action border-0 rounded-3 mb-1">
+            <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+          </a>
+          <a href="{% url 'properties:my_properties' %}" class="list-group-item list-group-item-action border-0 rounded-3 mb-1">
+            <i class="bi bi-building me-2"></i>Mes établissements
+          </a>
+          {% endif %}
+          <a href="{% url 'accounts:delete_account' %}" class="list-group-item list-group-item-action border-0 rounded-3 text-danger">
+            <i class="bi bi-trash me-2"></i>Supprimer mon compte
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="col-lg-9">
+
+      <!-- Onglets -->
+      <ul class="nav nav-tabs border-0 mb-4" id="profileTabs">
+        <li class="nav-item">
+          <a class="nav-link active fw-semibold" data-bs-toggle="tab" href="#tab-info">
+            <i class="bi bi-person me-1"></i>Informations
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#tab-password">
+            <i class="bi bi-lock me-1"></i>Mot de passe
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+
+        <!-- Onglet Informations -->
+        <div class="tab-pane fade show active" id="tab-info">
+          <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+              <h5 class="fw-bold mb-0"><i class="bi bi-person-gear me-2 text-primary"></i>Modifier mon profil</h5>
+            </div>
+            <div class="card-body p-4">
+              <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <!-- Champs User communs -->
+                <div class="row g-3 mb-4">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Prénom</label>
+                    {{ form.first_name }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Nom</label>
+                    {{ form.last_name }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Téléphone</label>
+                    {{ form.phone }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Photo de profil</label>
+                    {{ form.avatar }}
+                  </div>
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Champs spécifiques au rôle -->
+                <div class="row g-3">
+                  {% for field in form.visible_fields %}
+                    {% if field.name not in 'first_name,last_name,phone,avatar' %}
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold small">{{ field.label }}</label>
+                      {{ field }}
+                      {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                      {% endif %}
+                      {% if field.errors %}
+                        <div class="text-danger small">{{ field.errors.0 }}</div>
+                      {% endif %}
+                    </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                  <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-circle me-2"></i>Enregistrer les modifications
+                  </button>
+                  <a href="{% url 'properties:home' %}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglet Mot de passe -->
+        <div class="tab-pane fade" id="tab-password">
+          <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+              <h5 class="fw-bold mb-0"><i class="bi bi-shield-lock me-2 text-primary"></i>Changer mon mot de passe</h5>
+            </div>
+            <div class="card-body p-4">
+              <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="change_password" value="1">
+
+                <div class="row g-3" style="max-width:450px">
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small">Mot de passe actuel</label>
+                    {{ pwd_form.current_password }}
+                    {% if pwd_form.current_password.errors %}
+                      <div class="text-danger small">{{ pwd_form.current_password.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small">Nouveau mot de passe</label>
+                    {{ pwd_form.new_password1 }}
+                    {% if pwd_form.new_password1.errors %}
+                      <div class="text-danger small">{{ pwd_form.new_password1.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small">Confirmer le nouveau mot de passe</label>
+                    {{ pwd_form.new_password2 }}
+                    {% if pwd_form.new_password2.errors %}
+                      <div class="text-danger small">{{ pwd_form.new_password2.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-warning mt-4 px-4 fw-semibold">
+                  <i class="bi bi-lock-fill me-2"></i>Mettre à jour le mot de passe
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tab-content -->
+    </div>
+  </div>
+</div>
+{% endblock %}

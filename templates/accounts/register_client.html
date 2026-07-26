@@ -1,0 +1,156 @@
+{% extends 'accounts/auth_base.html' %}
+{% load static %}
+
+{% block title %}Inscription Client — HotelCongo{% endblock %}
+{% block auth_subtitle %}Créez votre compte voyageur gratuit{% endblock %}
+
+{% block auth_content %}
+
+<!-- Onglets Client / Hôtelier -->
+<div class="d-flex gap-2 mb-4">
+  <a href="{% url 'accounts:register_client' %}"
+     class="btn btn-primary flex-fill {% if role == 'client' %}active{% endif %}">
+    <i class="bi bi-person me-1"></i>Je suis client
+  </a>
+  <a href="{% url 'accounts:register_hotelier' %}"
+     class="btn btn-outline-success flex-fill">
+    <i class="bi bi-building me-1"></i>Je suis hôtelier
+  </a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="row g-3">
+    <!-- Prénom -->
+    <div class="col-6">
+      <label class="form-label fw-semibold small">Prénom <span class="text-danger">*</span></label>
+      {{ form.first_name }}
+      {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.0 }}</div>{% endif %}
+    </div>
+
+    <!-- Nom -->
+    <div class="col-6">
+      <label class="form-label fw-semibold small">Nom <span class="text-danger">*</span></label>
+      {{ form.last_name }}
+      {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors.0 }}</div>{% endif %}
+    </div>
+
+    <!-- Email -->
+    <div class="col-12">
+      <label class="form-label fw-semibold small">
+        <i class="bi bi-envelope me-1 text-primary"></i>Email <span class="text-danger">*</span>
+      </label>
+      {{ form.email }}
+      {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+    </div>
+
+    <!-- Téléphone -->
+    <div class="col-12">
+      <label class="form-label fw-semibold small">
+        <i class="bi bi-phone me-1 text-primary"></i>Téléphone
+      </label>
+      {{ form.phone }}
+      {% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}
+    </div>
+
+    <!-- Mot de passe -->
+    <div class="col-12">
+      <label class="form-label fw-semibold small">
+        <i class="bi bi-lock me-1 text-primary"></i>Mot de passe <span class="text-danger">*</span>
+      </label>
+      <div class="input-group">
+        {{ form.password1 }}
+        <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('id_password1','eye1')">
+          <i class="bi bi-eye" id="eye1"></i>
+        </button>
+      </div>
+      <div class="form-text text-muted">Minimum 8 caractères avec chiffres et lettres.</div>
+      {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors.0 }}</div>{% endif %}
+
+      <!-- Indicateur de force -->
+      <div class="mt-2">
+        <div class="progress" style="height:4px">
+          <div class="progress-bar" id="strengthBar" role="progressbar" style="width:0"></div>
+        </div>
+        <small class="text-muted" id="strengthText"></small>
+      </div>
+    </div>
+
+    <!-- Confirmer mot de passe -->
+    <div class="col-12">
+      <label class="form-label fw-semibold small">
+        <i class="bi bi-lock-fill me-1 text-primary"></i>Confirmer le mot de passe <span class="text-danger">*</span>
+      </label>
+      <div class="input-group">
+        {{ form.password2 }}
+        <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('id_password2','eye2')">
+          <i class="bi bi-eye" id="eye2"></i>
+        </button>
+      </div>
+      {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors.0 }}</div>{% endif %}
+    </div>
+
+    <!-- CGU -->
+    <div class="col-12">
+      <div class="form-check">
+        {{ form.accept_terms }}
+        <label class="form-check-label small" for="id_accept_terms">
+          J'accepte les <a href="#" class="text-primary">conditions d'utilisation</a>
+          et la <a href="#" class="text-primary">politique de confidentialité</a>
+          <span class="text-danger">*</span>
+        </label>
+      </div>
+      {% if form.accept_terms.errors %}<div class="text-danger small">{{ form.accept_terms.errors.0 }}</div>{% endif %}
+    </div>
+  </div>
+
+  <!-- Erreurs globales -->
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger mt-3 py-2">{{ form.non_field_errors.0 }}</div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4">
+    <i class="bi bi-person-check me-2"></i>Créer mon compte
+  </button>
+</form>
+
+<p class="text-center text-muted small mt-3 mb-0">
+  Déjà un compte ? <a href="{% url 'accounts:login' %}" class="text-primary fw-semibold">Se connecter</a>
+</p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon  = document.getElementById(iconId);
+  input.type  = input.type === 'password' ? 'text' : 'password';
+  icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+// Indicateur de force du mot de passe
+document.getElementById('id_password1').addEventListener('input', function () {
+  const val = this.value;
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+
+  const bar  = document.getElementById('strengthBar');
+  const text = document.getElementById('strengthText');
+  const levels = [
+    { pct: 0,   cls: '',         label: '' },
+    { pct: 25,  cls: 'bg-danger', label: 'Très faible' },
+    { pct: 50,  cls: 'bg-warning',label: 'Moyen' },
+    { pct: 75,  cls: 'bg-info',   label: 'Bon' },
+    { pct: 100, cls: 'bg-success',label: 'Très fort' },
+  ];
+  const lvl = levels[score] || levels[0];
+  bar.style.width  = lvl.pct + '%';
+  bar.className    = 'progress-bar ' + lvl.cls;
+  text.textContent = lvl.label;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Choisir une methode de paiement | HotelCongo{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <h4 class="fw-bold mb-4 text-center">Choisissez votre methode de paiement</h4>
+      <div class="bg-light rounded-3 p-3 mb-4 text-center small text-muted">
+        Reservation <strong>{{ booking.reference }}</strong> —
+        <strong class="text-primary">{{ booking.total_amount|floatformat:0 }} XAF</strong>
+      </div>
+      <div class="d-flex flex-column gap-3">
+        <a href="{% url 'payments:mobile_money' booking_ref=booking.reference %}"
+           class="card border-0 shadow-sm rounded-4 p-3 text-decoration-none d-flex flex-row align-items-center gap-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center"
+               style="width:48px;height:40px;background:#ffcb00">
+            <i class="bi bi-phone-fill text-dark"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-bold text-dark">MTN / Airtel Mobile Money</div>
+            <div class="text-muted small">Paiement instantane via votre telephone</div>
+          </div>
+          <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+        <a href="{% url 'payments:paypal_create' booking_ref=booking.reference %}"
+           class="card border-0 shadow-sm rounded-4 p-3 text-decoration-none d-flex flex-row align-items-center gap-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center"
+               style="width:48px;height:40px;background:#003087">
+            <i class="bi bi-paypal text-white"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-bold text-dark">PayPal</div>
+            <div class="text-muted small">Paiement international en USD</div>
+          </div>
+          <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+        <a href="{% url 'payments:card_create' booking_ref=booking.reference %}"
+           class="card border-0 shadow-sm rounded-4 p-3 text-decoration-none d-flex flex-row align-items-center gap-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center"
+               style="width:48px;height:40px;background:#1a1f71">
+            <i class="bi bi-credit-card-2-front-fill text-white"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-bold text-dark">Carte bancaire</div>
+            <div class="text-muted small">Visa / Mastercard via CinetPay</div>
+          </div>
+          <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+      </div>
+      <div class="text-center mt-4">
+        <a href="{% url 'bookings:detail' booking.reference %}" class="text-muted small text-decoration-none">
+          <i class="bi bi-arrow-left me-1"></i>Retour a la reservation
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

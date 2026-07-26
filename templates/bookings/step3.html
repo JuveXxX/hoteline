@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Etape 3 — Paiement | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Stepper -->
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <div class="d-flex align-items-center gap-2 opacity-50">
+      <span class="badge bg-success rounded-circle d-flex align-items-center justify-content-center"
+            style="width:32px;height:32px"><i class="bi bi-check"></i></span>
+      <span class="small">Votre sejour</span>
+    </div>
+    <div class="flex-grow-1 border-top border-2 border-success mx-2" style="max-width:60px"></div>
+    <div class="d-flex align-items-center gap-2 opacity-50">
+      <span class="badge bg-success rounded-circle d-flex align-items-center justify-content-center"
+            style="width:32px;height:32px"><i class="bi bi-check"></i></span>
+      <span class="small">Vos informations</span>
+    </div>
+    <div class="flex-grow-1 border-top border-2 border-success mx-2" style="max-width:60px"></div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+            style="width:32px;height:32px">3</span>
+      <span class="fw-semibold small">Paiement</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+          <h4 class="fw-bold mb-1">
+            <i class="bi bi-credit-card me-2 text-primary"></i>Choisissez votre mode de paiement
+          </h4>
+          <p class="text-muted small mb-3">Tous les paiements sont securises et cryptes.</p>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Options de paiement -->
+            <div class="d-flex flex-column gap-3 mb-4">
+
+              <!-- MTN Money -->
+              <label class="payment-option-card" for="pay_mtn">
+                <input class="form-check-input d-none" type="radio" name="payment_method"
+                       id="pay_mtn" value="MTN_MONEY">
+                <div class="card border-2 rounded-4 p-3 d-flex flex-row align-items-center gap-3
+                            payment-card" style="cursor:pointer">
+                  <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width:52px;height:44px;background:#ffcb00">
+                    <i class="bi bi-phone-fill fs-4 text-dark"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">MTN Mobile Money</div>
+                    <div class="text-muted small">Paiement instantane depuis votre compte MTN (+242 06X)</div>
+                  </div>
+                  <i class="bi bi-check-circle-fill text-success fs-4 check-icon d-none"></i>
+                </div>
+              </label>
+
+              <!-- Airtel Money -->
+              <label class="payment-option-card" for="pay_airtel">
+                <input class="form-check-input d-none" type="radio" name="payment_method"
+                       id="pay_airtel" value="AIRTEL_MONEY">
+                <div class="card border-2 rounded-4 p-3 d-flex flex-row align-items-center gap-3
+                            payment-card" style="cursor:pointer">
+                  <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width:52px;height:44px;background:#e31837">
+                    <i class="bi bi-phone-fill fs-4 text-white"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">Airtel Money</div>
+                    <div class="text-muted small">Paiement instantane depuis votre compte Airtel (+242 05X)</div>
+                  </div>
+                  <i class="bi bi-check-circle-fill text-success fs-4 check-icon d-none"></i>
+                </div>
+              </label>
+
+              <!-- Champ numero Mobile Money (conditionnel) -->
+              <div id="mobileNumberBlock" class="ps-2 d-none">
+                <label class="form-label fw-semibold small">
+                  <i class="bi bi-phone me-1 text-primary"></i>Votre numero Mobile Money
+                </label>
+                {{ form.mobile_number }}
+                {% if form.mobile_number.errors %}
+                  <div class="text-danger small">{{ form.mobile_number.errors.0 }}</div>
+                {% endif %}
+                <div class="form-text">
+                  Vous recevrez une notification USSD sur ce numero pour confirmer le paiement.
+                </div>
+              </div>
+
+              <!-- PayPal -->
+              <label class="payment-option-card" for="pay_paypal">
+                <input class="form-check-input d-none" type="radio" name="payment_method"
+                       id="pay_paypal" value="PAYPAL">
+                <div class="card border-2 rounded-4 p-3 d-flex flex-row align-items-center gap-3
+                            payment-card" style="cursor:pointer">
+                  <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width:52px;height:44px;background:#003087">
+                    <i class="bi bi-paypal fs-4 text-white"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">PayPal</div>
+                    <div class="text-muted small">Paiement international securise — conversion automatique USD</div>
+                  </div>
+                  <i class="bi bi-check-circle-fill text-success fs-4 check-icon d-none"></i>
+                </div>
+              </label>
+
+              <!-- Carte bancaire -->
+              <label class="payment-option-card" for="pay_card">
+                <input class="form-check-input d-none" type="radio" name="payment_method"
+                       id="pay_card" value="CARD">
+                <div class="card border-2 rounded-4 p-3 d-flex flex-row align-items-center gap-3
+                            payment-card" style="cursor:pointer">
+                  <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width:52px;height:44px;background:#1a1f71">
+                    <i class="bi bi-credit-card-2-front-fill fs-4 text-white"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">Carte bancaire</div>
+                    <div class="text-muted small">Visa, Mastercard — via CinetPay (Afrique centrale)</div>
+                    <div class="mt-1">
+                      <span class="badge bg-light text-dark border" style="font-size:.65rem">VISA</span>
+                      <span class="badge bg-light text-dark border" style="font-size:.65rem">Mastercard</span>
+                    </div>
+                  </div>
+                  <i class="bi bi-check-circle-fill text-success fs-4 check-icon d-none"></i>
+                </div>
+              </label>
+
+              <!-- Sur place -->
+              <label class="payment-option-card" for="pay_onsite">
+                <input class="form-check-input d-none" type="radio" name="payment_method"
+                       id="pay_onsite" value="ON_SITE">
+                <div class="card border-2 rounded-4 p-3 d-flex flex-row align-items-center gap-3
+                            payment-card" style="cursor:pointer">
+                  <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width:52px;height:44px;background:#198754">
+                    <i class="bi bi-cash-coin fs-4 text-white"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">Paiement sur place</div>
+                    <div class="text-muted small">Payez en especes a votre arrivee a l'hotel</div>
+                    <div class="text-warning small mt-1">
+                      <i class="bi bi-exclamation-triangle me-1"></i>
+                      Reservation non garantie — peut etre annulee si non honore
+                    </div>
+                  </div>
+                  <i class="bi bi-check-circle-fill text-success fs-4 check-icon d-none"></i>
+                </div>
+              </label>
+
+            </div>
+
+            {% if form.payment_method.errors %}
+            <div class="alert alert-danger rounded-3 py-2 mb-3">
+              <i class="bi bi-exclamation-triangle me-2"></i>{{ form.payment_method.errors.0 }}
+            </div>
+            {% endif %}
+
+            <!-- Conditions -->
+            <div class="form-check mb-4 p-3 bg-light rounded-3">
+              {{ form.accept_conditions }}
+              <label class="form-check-label small ms-2" for="id_accept_conditions">
+                J'accepte les
+                <a href="#" class="text-primary">conditions de reservation</a>
+                et la
+                <a href="#" class="text-primary">politique d'annulation</a>
+                de HotelCongo. *
+              </label>
+              {% if form.accept_conditions.errors %}
+                <div class="text-danger small mt-1">{{ form.accept_conditions.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <!-- Total visible + bouton -->
+            <div class="bg-primary bg-opacity-10 rounded-3 p-3 mb-4">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Montant total a payer</span>
+                <span class="fw-bold text-primary fs-4">{{ price_info.total|floatformat:0 }} XAF</span>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3">
+              <a href="{% url 'bookings:step2' %}" class="btn btn-outline-secondary px-4">
+                <i class="bi bi-arrow-left me-2"></i>Retour
+              </a>
+              <button type="submit" class="btn btn-success btn-lg flex-grow-1 fw-bold py-2" id="payBtn" disabled>
+                <i class="bi bi-lock-fill me-2"></i>Confirmer et payer
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      {% include 'bookings/partials/recap_sidebar.html' %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+.payment-card { transition: all .2s ease; border-color: #dee2e6 !important; }
+.payment-card.selected { border-color: #0d6efd !important; background: #f0f7ff; }
+.payment-card.selected .check-icon { display: inline-block !important; }
+</style>
+<script>
+const payBtn = document.getElementById('payBtn');
+
+document.querySelectorAll('input[name="payment_method"]').forEach(function(radio) {
+  radio.addEventListener('change', function() {
+    // Reset toutes les cartes
+    document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+    // Activer la carte selectionnee
+    this.closest('.payment-option-card').querySelector('.payment-card').classList.add('selected');
+
+    // Afficher/masquer le champ numero Mobile Money
+    const isMobile = ['MTN_MONEY','AIRTEL_MONEY'].includes(this.value);
+    document.getElementById('mobileNumberBlock').classList.toggle('d-none', !isMobile);
+
+    payBtn.disabled = false;
+  });
+});
+</script>
+{% endblock %}

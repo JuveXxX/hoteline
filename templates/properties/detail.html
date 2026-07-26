@@ -1,0 +1,504 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ property.name }} — HotelCongo{% endblock %}
+{% block meta_description %}{{ property.short_desc|default:property.description|truncatewords:25 }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Fil d'Ariane -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'properties:home' %}" class="text-decoration-none">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'properties:list' %}?ville={{ property.city }}" class="text-decoration-none">{{ property.city }}</a></li>
+      <li class="breadcrumb-item active">{{ property.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+
+    <!-- COLONNE PRINCIPALE (gauche) -->
+    <div class="col-lg-8">
+
+      <!-- Titre -->
+      <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-primary">{{ property.get_property_type_display }}</span>
+            {% if property.stars > 0 %}
+            <span class="text-warning">
+              {% for i in "12345" %}{% if forloop.counter <= property.stars %}<i class="bi bi-star-fill" style="font-size:.8rem"></i>{% endif %}{% endfor %}
+            </span>
+            {% endif %}
+          </div>
+          <h1 class="fw-bold h2 mb-1">{{ property.name }}</h1>
+          <p class="text-muted mb-0">
+            <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+            {{ property.address }}
+          </p>
+        </div>
+        {% with avg=property.get_average_rating %}
+        {% if avg %}
+        <div class="text-center">
+          <div class="bg-success text-white rounded-3 px-3 py-2">
+            <div class="fw-bold fs-3 lh-1">{{ avg }}</div>
+            <div class="small">/ 5</div>
+          </div>
+          <div class="text-muted small mt-1">{{ property.reviews.count }} avis</div>
+        </div>
+        {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Galerie photos -->
+      {% with photos=property.photos.all %}
+      {% if photos %}
+      <div class="photo-gallery mb-4">
+        <div id="mainCarousel" class="carousel slide rounded-4 overflow-hidden shadow-sm" data-bs-ride="carousel">
+          <div class="carousel-indicators">
+            {% for photo in photos %}
+            <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="{{ forloop.counter0 }}"
+                    {% if forloop.first %}class="active"{% endif %}></button>
+            {% endfor %}
+          </div>
+          <div class="carousel-inner">
+            {% for photo in photos %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+              <img src="{{ photo.image.url }}" class="d-block w-100" alt="{{ photo.caption|default:property.name }}"
+                   style="height:400px;object-fit:cover">
+              {% if photo.caption %}
+              <div class="carousel-caption d-none d-md-block">
+                <p class="bg-dark bg-opacity-50 rounded px-3 py-1 d-inline-block">{{ photo.caption }}</p>
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% if photos|length > 1 %}
+          <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+          </button>
+          {% endif %}
+        </div>
+
+        <!-- Thumbnails -->
+        {% if photos|length > 1 %}
+        <div class="d-flex gap-2 mt-2 overflow-auto pb-1">
+          {% for photo in photos %}
+          <img src="{{ photo.image.url }}" class="rounded-3 flex-shrink-0"
+               style="width:70px;height:55px;object-fit:cover;cursor:pointer;opacity:{% if forloop.first %}1{% else %}.6{% endif %}"
+               onclick="goToSlide({{ forloop.counter0 }}, this)" alt="">
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="bg-light rounded-4 d-flex align-items-center justify-content-center mb-4" style="height:300px">
+        <i class="bi bi-building text-muted" style="font-size:6rem;opacity:.3"></i>
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <!-- Onglets description / equipements / avis -->
+      <ul class="nav nav-tabs border-0 mb-4" id="detailTabs">
+        <li class="nav-item">
+          <a class="nav-link active fw-semibold px-4" data-bs-toggle="tab" href="#tab-desc">
+            <i class="bi bi-info-circle me-1"></i>Description
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-semibold px-4" data-bs-toggle="tab" href="#tab-equip">
+            <i class="bi bi-check2-circle me-1"></i>Equipements
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-semibold px-4" data-bs-toggle="tab" href="#tab-avis">
+            <i class="bi bi-chat-square-text me-1"></i>Avis
+            {% if property.reviews.count %}<span class="badge bg-success ms-1">{{ property.reviews.count }}</span>{% endif %}
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content mb-4">
+
+        <!-- Tab Description -->
+        <div class="tab-pane fade show active" id="tab-desc">
+          <div class="card border-0 bg-light rounded-4 p-4">
+            <p class="mb-3" style="line-height:1.8">{{ property.description }}</p>
+            {% if property.cancellation_policy %}
+            <div class="alert alert-info d-flex gap-2 mb-0">
+              <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+              <div>
+                <strong>Politique d'annulation :</strong> {{ property.cancellation_policy }}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          <!-- Infos pratiques -->
+          <div class="row g-3 mt-3">
+            <div class="col-md-6">
+              <div class="card border-0 bg-light rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 rounded-3 p-2">
+                  <i class="bi bi-door-open fs-4 text-primary"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">Heure d'arrivee</div>
+                  <div class="fw-bold">{{ property.check_in_time|time:"H:i" }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card border-0 bg-light rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+                <div class="bg-danger bg-opacity-10 rounded-3 p-2">
+                  <i class="bi bi-door-closed fs-4 text-danger"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">Heure de depart</div>
+                  <div class="fw-bold">{{ property.check_out_time|time:"H:i" }}</div>
+                </div>
+              </div>
+            </div>
+            {% if property.phone %}
+            <div class="col-md-6">
+              <div class="card border-0 bg-light rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+                <div class="bg-success bg-opacity-10 rounded-3 p-2">
+                  <i class="bi bi-telephone fs-4 text-success"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">Telephone</div>
+                  <div class="fw-bold">{{ property.phone }}</div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+            {% if property.email %}
+            <div class="col-md-6">
+              <div class="card border-0 bg-light rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+                <div class="bg-info bg-opacity-10 rounded-3 p-2">
+                  <i class="bi bi-envelope fs-4 text-info"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">Email</div>
+                  <div class="fw-bold">{{ property.email }}</div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Tab Equipements -->
+        <div class="tab-pane fade" id="tab-equip">
+          {% regroup property.amenities.all by get_category_display as amenity_groups %}
+          {% for group in amenity_groups %}
+          <h6 class="fw-bold text-muted mb-3 mt-4 border-bottom pb-2">{{ group.grouper }}</h6>
+          <div class="row g-2 mb-2">
+            {% for am in group.list %}
+            <div class="col-md-4 col-6">
+              <div class="d-flex align-items-center gap-2 p-2 bg-light rounded-3">
+                <i class="{{ am.icon }} text-primary"></i>
+                <span class="small">{{ am.name }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% empty %}
+          <p class="text-muted">Aucun equipement renseigne.</p>
+          {% endfor %}
+        </div>
+
+        <!-- Tab Avis -->
+        <div class="tab-pane fade" id="tab-avis">
+          {% if avg_ratings %}
+          <div class="card border-0 bg-light rounded-4 p-4 mb-4">
+            <div class="row g-3 align-items-center">
+              <div class="col-md-3 text-center">
+                <div class="display-4 fw-bold text-success">{{ avg_ratings.avg_global }}</div>
+                <div class="text-muted small">Note globale / 5</div>
+              </div>
+              <div class="col-md-9">
+                <div class="row g-2">
+                  {% for label, key in "Proprete:avg_clean,Confort:avg_comfort,Emplacement:avg_location,Rapport qualite/prix:avg_value,Personnel:avg_staff"|split:"," %}
+                  {% with parts=label|split:":" val=avg_ratings|get_item:key %}
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2">
+                      <small class="text-muted" style="min-width:120px">{{ parts.0 }}</small>
+                      <div class="progress flex-grow-1" style="height:6px">
+                        <div class="progress-bar bg-success" style="width:{{ val|default:0 }}0%"></div>
+                      </div>
+                      <small class="fw-bold">{{ val|default:"-" }}</small>
+                    </div>
+                  </div>
+                  {% endwith %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          {% for review in reviews %}
+          <div class="card border-0 bg-light rounded-4 p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                     style="width:40px;height:40px">
+                  {{ review.author.first_name|first|upper }}
+                </div>
+                <div>
+                  <div class="fw-semibold">{{ review.author.get_full_name }}</div>
+                  <small class="text-muted">{{ review.created_at|date:"d F Y" }}</small>
+                </div>
+              </div>
+              <div class="text-warning">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= review.rating %}
+                    <i class="bi bi-star-fill" style="font-size:.8rem"></i>
+                  {% else %}
+                    <i class="bi bi-star" style="font-size:.8rem"></i>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            {% if review.title %}<h6 class="fw-semibold">{{ review.title }}</h6>{% endif %}
+            <p class="text-muted mb-2">{{ review.comment }}</p>
+            {% if review.pros %}<p class="text-success small mb-1"><i class="bi bi-plus-circle me-1"></i>{{ review.pros }}</p>{% endif %}
+            {% if review.cons %}<p class="text-danger small mb-0"><i class="bi bi-dash-circle me-1"></i>{{ review.cons }}</p>{% endif %}
+            {% if review.owner_reply %}
+            <div class="bg-white rounded-3 p-3 mt-3 border-start border-3 border-primary">
+              <small class="fw-bold text-primary"><i class="bi bi-building me-1"></i>Reponse de l'etablissement :</small>
+              <p class="mb-0 small mt-1">{{ review.owner_reply }}</p>
+            </div>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-chat-square fs-1 opacity-30 d-block mb-2"></i>
+            Aucun avis pour le moment. Soyez le premier !
+          </div>
+          {% endfor %}
+        </div>
+
+      </div>
+
+      <!-- Chambres disponibles -->
+      <h4 class="fw-bold mb-4 mt-2">
+        <i class="bi bi-door-open me-2 text-primary"></i>Chambres disponibles
+      </h4>
+
+      {% for room in rooms %}
+      <div class="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden">
+        <div class="row g-0">
+          <!-- Photo chambre -->
+          <div class="col-md-3">
+            {% with photo=room.get_main_photo %}
+            {% if photo %}
+            <img src="{{ photo.image.url }}" class="img-fluid h-100 w-100" alt="{{ room.name }}"
+                 style="object-fit:cover;min-height:160px">
+            {% else %}
+            <div class="bg-light d-flex align-items-center justify-content-center h-100" style="min-height:160px">
+              <i class="bi bi-door-open text-muted" style="font-size:3rem;opacity:.3"></i>
+            </div>
+            {% endif %}
+            {% endwith %}
+          </div>
+          <!-- Details chambre -->
+          <div class="col-md-9">
+            <div class="card-body p-3 d-flex flex-column h-100">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <span class="badge bg-light text-primary border mb-1">{{ room.get_room_type_display }}</span>
+                  <h6 class="fw-bold mb-0">{{ room.name }}</h6>
+                </div>
+                <div class="text-end">
+                  <div class="text-muted small">Par nuit</div>
+                  <div class="fw-bold text-primary fs-5">{{ room.price_per_night|floatformat:0 }} XAF</div>
+                  {% if room.price_weekend %}
+                  <div class="text-muted" style="font-size:.75rem">Week-end : {{ room.price_weekend|floatformat:0 }} XAF</div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Caracteristiques -->
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge bg-light text-dark border">
+                  <i class="bi bi-people me-1"></i>{{ room.max_adults }} adulte{{ room.max_adults|pluralize }}
+                  {% if room.max_children > 0 %}+ {{ room.max_children }} enfant{{ room.max_children|pluralize }}{% endif %}
+                </span>
+                <span class="badge bg-light text-dark border">
+                  <i class="bi bi-moon me-1"></i>{{ room.get_bed_type_display }}
+                </span>
+                {% if room.size_sqm %}
+                <span class="badge bg-light text-dark border">
+                  <i class="bi bi-aspect-ratio me-1"></i>{{ room.size_sqm }} m²
+                </span>
+                {% endif %}
+              </div>
+
+              {% if room.description %}
+              <p class="text-muted small mb-2">{{ room.description|truncatewords:20 }}</p>
+              {% endif %}
+
+              <!-- Equipements chambre -->
+              {% if room.amenities.all %}
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for am in room.amenities.all|slice:":5" %}
+                <span class="badge bg-light text-secondary border" style="font-size:.7rem">
+                  <i class="{{ am.icon }} me-1"></i>{{ am.name }}
+                </span>
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              <!-- Bouton reserver -->
+              <div class="mt-auto d-flex justify-content-between align-items-center">
+                <span class="text-success small">
+                  <i class="bi bi-check-circle-fill me-1"></i>
+                  {{ room.quantity }} chambre{{ room.quantity|pluralize }} disponible{{ room.quantity|pluralize }}
+                </span>
+                <a href="{% url 'bookings:create' room.id %}?checkin={{ checkin }}&checkout={{ checkout }}&adultes={{ adultes }}"
+                   class="btn btn-primary px-4 fw-semibold">
+                  <i class="bi bi-calendar-plus me-2"></i>Reserver
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="alert alert-warning rounded-4">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Aucune chambre disponible pour le moment.
+      </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- SIDEBAR DROITE : Reservation rapide -->
+    <div class="col-lg-4">
+      <div class="sticky-top" style="top: 80px;">
+
+        <!-- Card recap reservation -->
+        <div class="card border-0 shadow rounded-4 mb-3 overflow-hidden">
+          <div class="card-header bg-primary text-white py-3 px-4 border-0">
+            <h6 class="fw-bold mb-0"><i class="bi bi-calendar-check me-2"></i>Reserver ce sejour</h6>
+          </div>
+          <div class="card-body p-4">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Arrivee</label>
+              <input type="date" id="sideCheckin" class="form-control border-0 bg-light"
+                     value="{{ checkin }}" min="">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Depart</label>
+              <input type="date" id="sideCheckout" class="form-control border-0 bg-light"
+                     value="{{ checkout }}" min="">
+            </div>
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Voyageurs</label>
+              <select id="sideAdultes" class="form-select border-0 bg-light">
+                {% for i in "12345678" %}
+                <option value="{{ i }}" {% if adultes == i %}selected{% endif %}>
+                  {{ i }} adulte{% if i != '1' %}s{% endif %}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <a href="{% url 'properties:list' %}?ville={{ property.city }}"
+               class="btn btn-primary w-100 fw-semibold py-2" id="bookBtn">
+              <i class="bi bi-search me-2"></i>Voir les disponibilites
+            </a>
+          </div>
+        </div>
+
+        <!-- Infos contact -->
+        <div class="card border-0 shadow-sm rounded-4 mb-3 p-4">
+          <h6 class="fw-bold mb-3">Contact direct</h6>
+          {% if property.phone %}
+          <a href="tel:{{ property.phone }}" class="btn btn-outline-success w-100 mb-2">
+            <i class="bi bi-telephone me-2"></i>{{ property.phone }}
+          </a>
+          {% endif %}
+          {% if property.phone %}
+          <a href="https://wa.me/{{ property.phone|cut:'+' }}" target="_blank"
+             class="btn btn-outline-success w-100 mb-2 d-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-whatsapp"></i>WhatsApp
+          </a>
+          {% endif %}
+          {% if property.email %}
+          <a href="mailto:{{ property.email }}" class="btn btn-outline-secondary w-100">
+            <i class="bi bi-envelope me-2"></i>Envoyer un email
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Etablissements similaires -->
+        {% if similar %}
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <h6 class="fw-bold mb-3">Similaires a {{ property.city }}</h6>
+          {% for s in similar %}
+          <a href="{% url 'properties:detail' s.slug %}" class="text-decoration-none">
+            <div class="d-flex gap-3 mb-3 align-items-center hover-card p-2 rounded-3">
+              {% with photo=s.get_main_photo %}
+              {% if photo %}
+              <img src="{{ photo.image.url }}" class="rounded-3 flex-shrink-0"
+                   style="width:56px;height:48px;object-fit:cover" alt="{{ s.name }}">
+              {% else %}
+              <div class="bg-light rounded-3 flex-shrink-0 d-flex align-items-center justify-content-center"
+                   style="width:56px;height:48px">
+                <i class="bi bi-building text-muted"></i>
+              </div>
+              {% endif %}
+              {% endwith %}
+              <div class="overflow-hidden">
+                <div class="fw-semibold text-dark text-truncate small">{{ s.name }}</div>
+                <div class="text-muted" style="font-size:.75rem">
+                  <i class="bi bi-geo-alt me-1"></i>{{ s.city }}
+                </div>
+                {% with p=s.get_min_price %}
+                {% if p %}<div class="text-primary fw-bold small">{{ p|floatformat:0 }} XAF/nuit</div>{% endif %}
+                {% endwith %}
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function goToSlide(index, thumb) {
+  const carousel = bootstrap.Carousel.getOrCreateInstance(document.getElementById('mainCarousel'));
+  carousel.to(index);
+  document.querySelectorAll('.photo-gallery img.rounded-3').forEach((t, i) => {
+    t.style.opacity = i === index ? '1' : '0.6';
+  });
+}
+
+// Dates min
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('sideCheckin').min  = today;
+document.getElementById('sideCheckout').min = today;
+
+// Synchroniser depart > arrivee
+document.getElementById('sideCheckin').addEventListener('change', function() {
+  document.getElementById('sideCheckout').min = this.value;
+  if (document.getElementById('sideCheckout').value <= this.value) {
+    const d = new Date(this.value);
+    d.setDate(d.getDate() + 1);
+    document.getElementById('sideCheckout').value = d.toISOString().split('T')[0];
+  }
+});
+</script>
+{% endblock %}

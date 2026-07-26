@@ -1,0 +1,128 @@
+{% comment %}
+  Sidebar recap de reservation reutilisable dans les 3 etapes.
+  Variables : room, property, check_in, check_out, session, price_info
+{% endcomment %}
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-top" style="top:80px">
+
+  <!-- En-tete -->
+  <div class="card-header bg-primary text-white border-0 p-4">
+    <h6 class="fw-bold mb-0"><i class="bi bi-receipt me-2"></i>Recapitulatif</h6>
+  </div>
+
+  <div class="card-body p-4">
+
+    <!-- Photo + nom -->
+    <div class="d-flex gap-3 mb-4">
+      {% with photo=room.get_main_photo %}
+      {% if photo %}
+        <img src="{{ photo.image.url }}" class="rounded-3 flex-shrink-0"
+             style="width:64px;height:56px;object-fit:cover" alt="{{ room.name }}">
+      {% else %}
+        <div class="bg-light rounded-3 flex-shrink-0 d-flex align-items-center justify-content-center"
+             style="width:64px;height:56px">
+          <i class="bi bi-building text-muted"></i>
+        </div>
+      {% endif %}
+      {% endwith %}
+      <div class="overflow-hidden">
+        <div class="fw-bold text-truncate">{{ property.name }}</div>
+        <div class="text-muted small text-truncate">{{ room.name }}</div>
+        <div class="text-muted small">
+          <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ property.city }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Dates -->
+    <div class="bg-light rounded-3 p-3 mb-3">
+      <div class="row g-2 text-center">
+        <div class="col-5">
+          <div class="text-muted" style="font-size:.7rem">ARRIVEE</div>
+          <div class="fw-bold small">{{ check_in|date:"d M Y" }}</div>
+          <div class="text-muted" style="font-size:.7rem">apres {{ property.check_in_time|time:"H:i" }}</div>
+        </div>
+        <div class="col-2 d-flex align-items-center justify-content-center">
+          <i class="bi bi-arrow-right text-muted"></i>
+        </div>
+        <div class="col-5">
+          <div class="text-muted" style="font-size:.7rem">DEPART</div>
+          <div class="fw-bold small">{{ check_out|date:"d M Y" }}</div>
+          <div class="text-muted" style="font-size:.7rem">avant {{ property.check_out_time|time:"H:i" }}</div>
+        </div>
+      </div>
+      <hr class="my-2">
+      <div class="text-center">
+        <span class="badge bg-primary px-3">
+          {{ price_info.nights }} nuit{% if price_info.nights > 1 %}s{% endif %}
+        </span>
+        &nbsp;
+        <span class="badge bg-secondary px-3">
+          {{ session.adults }} adulte{% if session.adults > 1 %}s{% endif %}
+          {% if session.children and session.children > 0 %}
+            + {{ session.children }} enfant{% if session.children > 1 %}s{% endif %}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <!-- Detail prix -->
+    <div class="mb-3">
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">
+          {{ room.price_per_night|floatformat:0 }} XAF x {{ price_info.nights }} nuit{% if price_info.nights > 1 %}s{% endif %}
+        </span>
+        <span>{{ price_info.subtotal|floatformat:0 }} XAF</span>
+      </div>
+      {% if price_info.extra_fees and price_info.extra_fees != '0' %}
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">Frais supplementaires</span>
+        <span>{{ price_info.extra_fees|floatformat:0 }} XAF</span>
+      </div>
+      {% endif %}
+      {% if price_info.cleaning_fee and price_info.cleaning_fee != '0' %}
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">Frais de menage</span>
+        <span>{{ price_info.cleaning_fee|floatformat:0 }} XAF</span>
+      </div>
+      {% endif %}
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">Taxes & TVA (18.5%)</span>
+        <span>{{ price_info.taxes|floatformat:0 }} XAF</span>
+      </div>
+      {% if session.discount and session.discount != '0' %}
+      <div class="d-flex justify-content-between small mb-1 text-success">
+        <span><i class="bi bi-tag me-1"></i>Code promo</span>
+        <span>- {{ session.discount|floatformat:0 }} XAF</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <hr>
+
+    <!-- Total -->
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="fw-bold">Total</span>
+      <div class="text-end">
+        <div class="fw-bold text-primary fs-5">{{ price_info.total|floatformat:0 }} XAF</div>
+        <div class="text-muted" style="font-size:.75rem">Toutes taxes comprises</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Garanties -->
+  <div class="card-footer bg-light border-0 p-3">
+    <div class="d-flex flex-column gap-2">
+      <div class="d-flex align-items-center gap-2 small text-muted">
+        <i class="bi bi-shield-check text-success"></i>Paiement 100% securise
+      </div>
+      <div class="d-flex align-items-center gap-2 small text-muted">
+        <i class="bi bi-envelope-check text-primary"></i>Confirmation immediate par email
+      </div>
+      <div class="d-flex align-items-center gap-2 small text-muted">
+        <i class="bi bi-headset text-warning"></i>Support disponible 24h/24
+      </div>
+    </div>
+  </div>
+
+</div>

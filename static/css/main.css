@@ -1,0 +1,12 @@
+/* HotelCongo CSS */
+:root { --hc-primary: #0d6efd; --hc-gold: #ffc107; }
+a, .btn { transition: all .2s ease; }
+.property-card { transition: transform .25s ease, box-shadow .25s ease; cursor: pointer; }
+.property-card:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.12) !important; }
+.star-rating .bi-star-fill { color: #ffc107; }
+.star-rating .bi-star { color: #dee2e6; }
+.form-control:focus, .form-select:focus { border-color: var(--hc-primary); box-shadow: 0 0 0 .2rem rgba(13,110,253,.15); }
+.navbar .nav-link.active { font-weight: 600; }
+.min-vh-75 { min-height: 75vh; }
+.payment-mtn { background: #ffcb00; color: #000; }
+.payment-airtel { background: #e31837; color: #fff; }

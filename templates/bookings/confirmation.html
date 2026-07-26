@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reservation confirmee {{ booking.reference }} | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Banniere de succes -->
+      <div class="text-center mb-5">
+        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+             style="width:96px;height:96px">
+          <i class="bi bi-check-circle-fill text-success" style="font-size:3.5rem"></i>
+        </div>
+        <h2 class="fw-bold mb-1">
+          {% if booking.payment_status == 'PAID' %}
+            Reservation confirmee !
+          {% else %}
+            Reservation enregistree !
+          {% endif %}
+        </h2>
+        <p class="text-muted fs-5 mb-0">
+          {% if booking.payment_status == 'PAID' %}
+            Votre paiement a ete accepte. Bon sejour !
+          {% else %}
+            Votre reservation est en attente de paiement.
+          {% endif %}
+        </p>
+      </div>
+
+      <!-- Carte principale confirmation -->
+      <div class="card border-0 shadow rounded-4 overflow-hidden mb-4">
+
+        <!-- En-tete -->
+        <div class="card-header border-0 py-3 px-4"
+             style="background: linear-gradient(135deg, #0d6efd, #0a58ca)">
+          <div class="d-flex justify-content-between align-items-center text-white">
+            <div>
+              <div class="small opacity-75">Reference de reservation</div>
+              <div class="fw-bold fs-4 font-monospace">{{ booking.reference }}</div>
+            </div>
+            <span class="badge fs-6 px-3 py-2
+              {% if booking.status == 'CONFIRMED' %}bg-success
+              {% elif booking.status == 'PENDING' %}bg-warning text-dark
+              {% else %}bg-secondary{% endif %}">
+              {{ booking.get_status_display }}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="row g-4">
+
+            <!-- Infos sejour -->
+            <div class="col-md-7">
+              <h6 class="fw-bold mb-3 text-muted border-bottom pb-2">
+                <i class="bi bi-building me-1"></i>Votre sejour
+              </h6>
+
+              <div class="mb-3">
+                <div class="text-muted small">Etablissement</div>
+                <div class="fw-bold">{{ booking.room.property.name }}</div>
+                <div class="text-muted small">
+                  <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                  {{ booking.room.property.address }}
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="text-muted small">Chambre</div>
+                <div class="fw-bold">{{ booking.room.name }}</div>
+                <div class="text-muted small">{{ booking.room.get_room_type_display }}</div>
+              </div>
+
+              <!-- Dates -->
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <div class="bg-light rounded-3 p-2 text-center">
+                    <div class="text-muted" style="font-size:.7rem">ARRIVEE</div>
+                    <div class="fw-bold">{{ booking.check_in|date:"d M Y" }}</div>
+                    <div class="text-muted small">{{ booking.room.property.check_in_time|time:"H:i" }}</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="bg-light rounded-3 p-2 text-center">
+                    <div class="text-muted" style="font-size:.7rem">DEPART</div>
+                    <div class="fw-bold">{{ booking.check_out|date:"d M Y" }}</div>
+                    <div class="text-muted small">{{ booking.room.property.check_out_time|time:"H:i" }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 mb-3">
+                <span class="badge bg-light text-dark border px-3 py-2">
+                  <i class="bi bi-moon me-1"></i>{{ booking.nights }} nuit{{ booking.nights|pluralize }}
+                </span>
+                <span class="badge bg-light text-dark border px-3 py-2">
+                  <i class="bi bi-people me-1"></i>{{ booking.adults }} adulte{{ booking.adults|pluralize }}
+                  {% if booking.children > 0 %}+ {{ booking.children }} enfant{{ booking.children|pluralize }}{% endif %}
+                </span>
+              </div>
+
+              <!-- Detail prix -->
+              <h6 class="fw-bold mb-2 text-muted border-bottom pb-2">
+                <i class="bi bi-receipt me-1"></i>Detail du prix
+              </h6>
+              <div class="small">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Sous-total ({{ booking.nights }} nuits)</span>
+                  <span>{{ booking.subtotal|floatformat:0 }} XAF</span>
+                </div>
+                {% if booking.extra_fees > 0 %}
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Frais supplementaires</span>
+                  <span>{{ booking.extra_fees|floatformat:0 }} XAF</span>
+                </div>
+                {% endif %}
+                {% if booking.cleaning_fee > 0 %}
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Frais de menage</span>
+                  <span>{{ booking.cleaning_fee|floatformat:0 }} XAF</span>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Taxes (TVA 18.5%)</span>
+                  <span>{{ booking.taxes|floatformat:0 }} XAF</span>
+                </div>
+                {% if booking.discount_amount > 0 %}
+                <div class="d-flex justify-content-between mb-1 text-success">
+                  <span><i class="bi bi-tag me-1"></i>Remise</span>
+                  <span>- {{ booking.discount_amount|floatformat:0 }} XAF</span>
+                </div>
+                {% endif %}
+                <hr class="my-2">
+                <div class="d-flex justify-content-between fw-bold">
+                  <span>Total paye</span>
+                  <span class="text-primary fs-5">{{ booking.total_amount|floatformat:0 }} XAF</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- QR Code -->
+            <div class="col-md-5 text-center">
+              <h6 class="fw-bold mb-3 text-muted border-bottom pb-2">
+                <i class="bi bi-qr-code me-1"></i>QR Code de reservation
+              </h6>
+              {% if qr_code %}
+                <img src="{{ qr_code }}" alt="QR Code {{ booking.reference }}"
+                     class="img-fluid rounded-3 border p-2 bg-white"
+                     style="max-width:180px">
+                <p class="text-muted small mt-2">
+                  Presentez ce QR code a votre arrivee
+                </p>
+              {% else %}
+                <div class="bg-light rounded-3 p-4 text-muted">
+                  <i class="bi bi-qr-code fs-1 opacity-30 d-block mb-2"></i>
+                  <small>QR code indisponible<br>(installez : pip install qrcode[pil])</small>
+                </div>
+              {% endif %}
+
+              <!-- Client -->
+              <div class="bg-light rounded-3 p-3 mt-3 text-start">
+                <div class="text-muted small fw-semibold mb-2">Voyageur</div>
+                <div class="fw-bold">{{ booking.guest_full_name }}</div>
+                <div class="text-muted small">{{ booking.guest_email }}</div>
+                <div class="text-muted small">{{ booking.guest_phone }}</div>
+              </div>
+
+              <!-- Statut paiement -->
+              <div class="mt-3">
+                {% if booking.payment_status == 'PAID' %}
+                <div class="alert alert-success py-2 rounded-3">
+                  <i class="bi bi-check-circle-fill me-1"></i>Paiement confirme
+                </div>
+                {% elif booking.payment_status == 'PENDING' %}
+                <div class="alert alert-warning py-2 rounded-3">
+                  <i class="bi bi-clock-fill me-1"></i>Paiement en attente
+                </div>
+                {% else %}
+                <div class="alert alert-secondary py-2 rounded-3">
+                  <i class="bi bi-cash me-1"></i>Paiement sur place
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer avec contact -->
+        <div class="card-footer bg-light border-0 p-4">
+          <div class="row g-3 text-center">
+            <div class="col-md-4">
+              <i class="bi bi-telephone-fill text-success me-1"></i>
+              <span class="small fw-semibold">{{ booking.room.property.phone|default:"—" }}</span>
+            </div>
+            <div class="col-md-4">
+              <i class="bi bi-envelope-fill text-primary me-1"></i>
+              <span class="small fw-semibold">{{ booking.room.property.email|default:"—" }}</span>
+            </div>
+            <div class="col-md-4">
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+              <span class="small fw-semibold">{{ booking.room.property.city }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demandes speciales -->
+      {% if booking.special_requests %}
+      <div class="alert alert-info rounded-4 mb-4 d-flex gap-2">
+        <i class="bi bi-chat-dots-fill flex-shrink-0 mt-1"></i>
+        <div>
+          <strong>Vos demandes speciales :</strong>
+          <p class="mb-0 mt-1">{{ booking.special_requests }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Actions -->
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <button onclick="window.print()" class="btn btn-outline-primary px-4">
+          <i class="bi bi-printer me-2"></i>Imprimer
+        </button>
+        <a href="{% url 'bookings:my_bookings' %}" class="btn btn-outline-secondary px-4">
+          <i class="bi bi-calendar-check me-2"></i>Mes reservations
+        </a>
+        <a href="{% url 'properties:home' %}" class="btn btn-primary px-4">
+          <i class="bi bi-house me-2"></i>Retour a l'accueil
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+  .navbar, footer, .btn, nav { display: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+}
+</style>
+{% endblock %}

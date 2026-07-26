@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Paiement par carte | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-5 col-md-8">
+
+      <div class="alert alert-warning rounded-4 d-flex gap-2 mb-4 py-2">
+        <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+        <small><strong>Simulation CinetPay</strong> — En production, vous seriez sur la page de paiement CinetPay securisee.</small>
+      </div>
+
+      <div class="card border-0 shadow rounded-4 overflow-hidden">
+
+        <!-- En-tete style CinetPay / page bancaire -->
+        <div class="card-header border-0 py-4 text-center"
+             style="background:linear-gradient(135deg,#1a1f71,#283593)">
+          <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
+            <i class="bi bi-credit-card-2-front-fill text-white" style="font-size:2.5rem"></i>
+          </div>
+          <h5 class="text-white fw-bold mb-0">Paiement securise</h5>
+          <p class="text-white opacity-75 small mb-0">
+            Visa / Mastercard — Propulse par CinetPay
+          </p>
+          <div class="mt-2">
+            <span class="badge bg-white text-dark px-2">VISA</span>
+            <span class="badge bg-white text-dark px-2 ms-1">Mastercard</span>
+            <span class="badge bg-success px-2 ms-1">
+              <i class="bi bi-lock-fill me-1"></i>SSL
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+
+          <!-- Montant -->
+          <div class="bg-light rounded-3 p-3 mb-4 text-center">
+            <div class="text-muted small">Montant a debiter</div>
+            <div class="fw-bold text-primary" style="font-size:1.8rem">
+              {{ booking.total_amount|floatformat:0 }} XAF
+            </div>
+            <div class="text-muted small">{{ booking.room.property.name }} — {{ booking.reference }}</div>
+          </div>
+
+          <!-- Formulaire carte simule -->
+          <form method="post" action="{% url 'payments:card_return' booking_ref=booking.reference %}"
+                id="cardForm">
+            {% csrf_token %}
+
+            <!-- Numero de carte -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">
+                <i class="bi bi-credit-card me-1 text-primary"></i>Numero de carte
+              </label>
+              <div class="input-group">
+                <input type="text" name="card_number" id="cardNumber" class="form-control"
+                       placeholder="XXXX XXXX XXXX XXXX" maxlength="19"
+                       value="4111 1111 1111 1111">
+                <span class="input-group-text bg-light border-0" id="cardBrand">
+                  <i class="bi bi-credit-card text-muted" id="cardIcon"></i>
+                </span>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Date d'expiration</label>
+                <input type="text" class="form-control" placeholder="MM/AA"
+                       value="12/28" maxlength="5">
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold small">CVV</label>
+                <div class="input-group">
+                  <input type="password" class="form-control" placeholder="XXX"
+                         value="123" maxlength="4">
+                  <span class="input-group-text bg-light border-0"
+                        data-bs-toggle="tooltip" title="3 chiffres au dos de votre carte">
+                    <i class="bi bi-question-circle text-muted"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold small">Nom du titulaire</label>
+              <input type="text" class="form-control" placeholder="NOM PRENOM"
+                     value="{{ booking.guest_full_name|upper }}">
+            </div>
+
+            <!-- Cartes de test -->
+            <div class="accordion mb-4" id="testCardsAcc">
+              <div class="accordion-item border rounded-3">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed small py-2 rounded-3" type="button"
+                          data-bs-toggle="collapse" data-bs-target="#testCardsBody">
+                    <i class="bi bi-bug me-2 text-muted"></i>Cartes de test
+                  </button>
+                </h2>
+                <div id="testCardsBody" class="accordion-collapse collapse">
+                  <div class="accordion-body py-2">
+                    {% for card in test_cards %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded-3"
+                         style="cursor:pointer"
+                         onclick="useCard('{{ card.number }}')">
+                      <div>
+                        <div class="fw-semibold small font-monospace">{{ card.number }}</div>
+                        <div class="text-muted" style="font-size:.7rem">{{ card.brand }}</div>
+                      </div>
+                      <span class="badge {% if card.result == 'Succes' %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ card.result }}
+                      </span>
+                    </div>
+                    {% endfor %}
+                    <p class="text-muted mb-0 mt-1" style="font-size:.7rem">
+                      Cliquez pour utiliser une carte de test.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3"
+                    id="payCardBtn">
+              <i class="bi bi-lock-fill me-2"></i>Payer {{ booking.total_amount|floatformat:0 }} XAF
+            </button>
+          </form>
+
+          <div class="mt-3 text-center">
+            <a href="{% url 'payments:choose' booking_ref=booking.reference %}"
+               class="text-muted small text-decoration-none">
+              <i class="bi bi-arrow-left me-1"></i>Choisir une autre methode
+            </a>
+          </div>
+        </div>
+
+        <div class="card-footer bg-light border-0 py-2 text-center">
+          <small class="text-muted">
+            <i class="bi bi-shield-lock-fill me-1 text-success"></i>
+            Paiement chiffre 256-bit SSL. Vos donnees bancaires sont securisees.
+          </small>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function useCard(number) {
+  document.getElementById('cardNumber').value = number;
+  updateCardBrand(number.replace(/ /g,''));
+  document.getElementById('testCardsBody').classList.remove('show');
+}
+
+function updateCardBrand(num) {
+  const icon = document.getElementById('cardIcon');
+  if (num.startsWith('4')) {
+    icon.className = 'bi bi-credit-card text-primary';
+    icon.title = 'Visa';
+  } else if (num.startsWith('5')) {
+    icon.className = 'bi bi-credit-card text-danger';
+    icon.title = 'Mastercard';
+  } else {
+    icon.className = 'bi bi-credit-card text-muted';
+  }
+}
+
+// Format numero carte : XXXX XXXX XXXX XXXX
+document.getElementById('cardNumber').addEventListener('input', function() {
+  let val = this.value.replace(/\D/g,'').substring(0,16);
+  this.value = val.replace(/(.{4})/g,'$1 ').trim();
+  updateCardBrand(val);
+});
+
+// Bouton payer -> spinner
+document.getElementById('cardForm').addEventListener('submit', function() {
+  const btn = document.getElementById('payCardBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement en cours...';
+  btn.disabled = true;
+});
+
+// Initialiser les tooltips Bootstrap
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+  new bootstrap.Tooltip(el);
+});
+</script>
+{% endblock %}

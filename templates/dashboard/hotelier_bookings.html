@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Reservations — Dashboard Hotelier{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+      <h4 class="fw-bold mb-1"><i class="bi bi-calendar-check me-2 text-primary"></i>Mes reservations</h4>
+      <p class="text-muted small mb-0">{{ total }} reservation{{ total|pluralize }} au total</p>
+    </div>
+    <a href="{% url 'dashboard:hotelier' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Tableau de bord
+    </a>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Recherche</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="q" class="form-control border-0 bg-light"
+                 placeholder="Ref, nom, email, tel..." value="{{ f_search }}">
+        </div>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Statut</label>
+        <select name="status" class="form-select border-0 bg-light">
+          <option value="">Tous</option>
+          {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if f_status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Etablissement</label>
+        <select name="property" class="form-select border-0 bg-light">
+          <option value="">Tous</option>
+          {% for p in properties %}
+          <option value="{{ p.id }}" {% if f_property == p.id|stringformat:"s" %}selected{% endif %}>
+            {{ p.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Arrivee du</label>
+        <input type="date" name="date_from" class="form-control border-0 bg-light" value="{{ f_date_from }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Au</label>
+        <input type="date" name="date_to" class="form-control border-0 bg-light" value="{{ f_date_to }}">
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tableau -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th class="px-4 py-3 small">Reference</th>
+            <th class="small">Client</th>
+            <th class="small">Chambre</th>
+            <th class="small">Arrivee</th>
+            <th class="small">Depart</th>
+            <th class="small">Nuits</th>
+            <th class="small">Montant</th>
+            <th class="small">Paiement</th>
+            <th class="small">Statut</th>
+            <th class="small">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in page_obj %}
+          <tr>
+            <td class="px-4">
+              <a href="{% url 'bookings:detail' b.reference %}" class="text-decoration-none">
+                <code class="text-primary small">{{ b.reference }}</code>
+              </a>
+              <div class="text-muted" style="font-size:.7rem">{{ b.created_at|date:"d/m/Y H:i" }}</div>
+            </td>
+            <td>
+              <div class="fw-semibold small">{{ b.guest_full_name }}</div>
+              <div class="text-muted" style="font-size:.72rem">{{ b.guest_email }}</div>
+              <div class="text-muted" style="font-size:.72rem">{{ b.guest_phone }}</div>
+            </td>
+            <td>
+              <div class="small">{{ b.room.name }}</div>
+              <div class="text-muted" style="font-size:.72rem">{{ b.room.property.name }}</div>
+            </td>
+            <td class="small fw-semibold">{{ b.check_in|date:"d/m/Y" }}</td>
+            <td class="small">{{ b.check_out|date:"d/m/Y" }}</td>
+            <td class="text-center">
+              <span class="badge bg-light text-dark border">{{ b.nights }}n</span>
+            </td>
+            <td class="fw-semibold small">{{ b.total_amount|floatformat:0 }} XAF</td>
+            <td>
+              {% if b.payment_status == 'PAID' %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:.7rem">
+                <i class="bi bi-check me-1"></i>Paye
+              </span>
+              {% elif b.payment_status == 'PENDING' %}
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle" style="font-size:.7rem">
+                <i class="bi bi-clock me-1"></i>En attente
+              </span>
+              {% else %}
+              <span class="badge bg-secondary-subtle text-secondary border" style="font-size:.7rem">
+                Sur place
+              </span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge
+                {% if b.status == 'CONFIRMED' or b.status == 'CHECKED_IN' %}bg-success
+                {% elif b.status == 'PENDING' %}bg-warning text-dark
+                {% elif b.status == 'CANCELLED' %}bg-danger
+                {% elif b.status == 'COMPLETED' %}bg-primary
+                {% else %}bg-secondary{% endif %}" style="font-size:.7rem">
+                {{ b.get_status_display }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                {% if b.status == 'PENDING' %}
+                <form method="post" action="{% url 'dashboard:hotelier_booking_action' b.reference %}">
+                  {% csrf_token %}<input type="hidden" name="action" value="confirm">
+                  <button class="btn btn-success btn-sm py-0 px-2" style="font-size:.7rem" title="Confirmer">
+                    <i class="bi bi-check-circle"></i>
+                  </button>
+                </form>
+                {% elif b.status == 'CONFIRMED' %}
+                <form method="post" action="{% url 'dashboard:hotelier_booking_action' b.reference %}">
+                  {% csrf_token %}<input type="hidden" name="action" value="checkin">
+                  <button class="btn btn-info btn-sm py-0 px-2" style="font-size:.7rem" title="Check-in">
+                    <i class="bi bi-door-open"></i>
+                  </button>
+                </form>
+                {% elif b.status == 'CHECKED_IN' %}
+                <form method="post" action="{% url 'dashboard:hotelier_booking_action' b.reference %}">
+                  {% csrf_token %}<input type="hidden" name="action" value="checkout">
+                  <button class="btn btn-secondary btn-sm py-0 px-2" style="font-size:.7rem" title="Check-out">
+                    <i class="bi bi-door-closed"></i>
+                  </button>
+                </form>
+                {% endif %}
+
+                {% if b.status in 'PENDING,CONFIRMED' %}
+                <button class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:.7rem"
+                        data-bs-toggle="modal" data-bs-target="#cancelModal{{ b.reference }}" title="Annuler">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+                {% endif %}
+
+                <a href="{% url 'bookings:detail' b.reference %}"
+                   class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:.7rem" title="Voir">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Modal annulation par hotelier -->
+          {% if b.status == 'PENDING' or b.status == 'CONFIRMED' %}
+          <div class="modal fade" id="cancelModal{{ b.reference }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0">
+                  <h6 class="modal-title fw-bold text-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Annuler {{ b.reference }}
+                  </h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <p class="text-muted small">
+                    Client : <strong>{{ b.guest_full_name }}</strong><br>
+                    Du {{ b.check_in|date:"d/m/Y" }} au {{ b.check_out|date:"d/m/Y" }}
+                  </p>
+                  <form method="post" action="{% url 'dashboard:hotelier_booking_action' b.reference %}"
+                        id="cancelForm{{ b.reference }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel">
+                    <label class="form-label small fw-semibold">Raison de l'annulation</label>
+                    <textarea name="reason" class="form-control" rows="2" required
+                              placeholder="Expliquez la raison..."></textarea>
+                  </form>
+                </div>
+                <div class="modal-footer border-0">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Retour</button>
+                  <button type="submit" form="cancelForm{{ b.reference }}" class="btn btn-danger btn-sm px-3">
+                    <i class="bi bi-x-circle me-1"></i>Confirmer l'annulation
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          {% empty %}
+          <tr>
+            <td colspan="10" class="text-center py-5 text-muted">
+              <i class="bi bi-calendar-x fs-1 opacity-30 d-block mb-2"></i>
+              Aucune reservation trouvee
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-white border-top-0 py-3">
+      <nav class="d-flex justify-content-center">
+        <ul class="pagination pagination-sm mb-0">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link rounded-start-3 border-0"
+               href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link border-0">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+              <a class="page-link border-0"
+                 href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+            </li>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link rounded-end-3 border-0"
+               href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

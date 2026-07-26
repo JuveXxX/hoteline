@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ title }} — {{ property.name }} | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="mb-4">
+    <a href="{% url 'properties:manage_property' property.slug %}" class="text-decoration-none text-muted small">
+      <i class="bi bi-arrow-left me-1"></i>{{ property.name }}
+    </a>
+    <h3 class="fw-bold mb-0 mt-1">{{ title }}</h3>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="row g-4">
+
+      <!-- Colonne gauche -->
+      <div class="col-lg-8">
+
+        <!-- Informations de base -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-door-open me-2 text-primary"></i>Informations generales
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold small">Nom / Numero de la chambre *</label>
+              {{ form.name }}
+              {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Numero de chambre</label>
+              {{ form.room_number }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Type de chambre *</label>
+              {{ form.room_type }}
+              {% if form.room_type.errors %}<div class="text-danger small">{{ form.room_type.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Etage</label>
+              {{ form.floor }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Superficie (m²)</label>
+              {{ form.size_sqm }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Description</label>
+              {{ form.description }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Capacite -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-people me-2 text-primary"></i>Capacite et literie
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Adultes max *</label>
+              {{ form.max_adults }}
+              {% if form.max_adults.errors %}<div class="text-danger small">{{ form.max_adults.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Enfants max</label>
+              {{ form.max_children }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Type de lit *</label>
+              {{ form.bed_type }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Nombre de lits</label>
+              {{ form.beds_count }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarification -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-cash-coin me-2 text-primary"></i>Tarification (XAF)
+          </h6>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Prix par nuit (semaine) *</label>
+              <div class="input-group">
+                {{ form.price_per_night }}
+                <span class="input-group-text bg-light border-0">XAF</span>
+              </div>
+              {% if form.price_per_night.errors %}<div class="text-danger small">{{ form.price_per_night.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Prix week-end</label>
+              <div class="input-group">
+                {{ form.price_weekend }}
+                <span class="input-group-text bg-light border-0">XAF</span>
+              </div>
+              <div class="form-text">Vide = meme prix que la semaine</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Tarif mensuel</label>
+              <div class="input-group">
+                {{ form.price_monthly }}
+                <span class="input-group-text bg-light border-0">XAF</span>
+              </div>
+              <div class="form-text">Pour appartements longue duree</div>
+            </div>
+          </div>
+
+          <h6 class="fw-semibold small text-muted mt-3 mb-2">Frais supplementaires</h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small">Supplement / adulte supp.</label>
+              <div class="input-group">
+                {{ form.extra_adult_fee }}
+                <span class="input-group-text bg-light border-0">XAF</span>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Supplement / enfant</label>
+              <div class="input-group">
+                {{ form.extra_child_fee }}
+                <span class="input-group-text bg-light border-0">XAF</span>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Frais de menage</label>
+              <div class="input-group">
+                {{ form.cleaning_fee }}
+                <span class="input-group-text bg-light border-0">XAF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipements -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <h6 class="fw-bold mb-3 text-muted border-bottom pb-2">
+            <i class="bi bi-check2-square me-2 text-primary"></i>Equipements de la chambre
+          </h6>
+          {% for category, items in amenities_by_cat.items %}
+          <h6 class="fw-semibold text-primary small mb-2 mt-3">{{ category }}</h6>
+          <div class="row g-2">
+            {% for am in items %}
+            <div class="col-md-4 col-6">
+              <div class="form-check p-2 bg-light rounded-3">
+                <input class="form-check-input" type="checkbox"
+                       name="amenities" value="{{ am.id }}" id="ram_{{ am.id }}"
+                       {% if room and am in room.amenities.all %}checked{% endif %}>
+                <label class="form-check-label small" for="ram_{{ am.id }}">
+                  <i class="{{ am.icon }} text-primary me-1"></i>{{ am.name }}
+                </label>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+
+      </div>
+
+      <!-- Colonne droite : disponibilite -->
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top:80px">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-toggle-on me-2 text-primary"></i>Disponibilite
+          </h6>
+
+          <div class="form-check form-switch mb-3 p-3 bg-light rounded-3">
+            {{ form.is_available }}
+            <label class="form-check-label fw-semibold" for="id_is_available">
+              Chambre disponible a la reservation
+            </label>
+          </div>
+
+          <label class="form-label fw-semibold small">Nombre d'unites identiques</label>
+          {{ form.quantity }}
+          <div class="form-text mb-4">
+            Si vous avez plusieurs chambres identiques (ex: 5 chambres "Standard").
+          </div>
+
+          <!-- Resume prix -->
+          <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+            <div class="text-muted small mb-1">Apercu prix</div>
+            <div class="fw-bold text-primary fs-5" id="pricePreview">— XAF / nuit</div>
+            <div class="text-muted small" id="weekendPreview"></div>
+          </div>
+
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger rounded-3 mt-3 py-2">{{ form.non_field_errors.0 }}</div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mt-4">
+            <i class="bi bi-check-circle me-2"></i>
+            {% if action == 'create' %}Ajouter la chambre{% else %}Enregistrer{% endif %}
+          </button>
+          <a href="{% url 'properties:manage_property' property.slug %}" class="btn btn-outline-secondary w-100 mt-2">
+            Annuler
+          </a>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updatePreview() {
+  const price   = document.getElementById('id_price_per_night').value;
+  const weekend = document.getElementById('id_price_weekend').value;
+  document.getElementById('pricePreview').textContent =
+    price ? parseInt(price).toLocaleString('fr-FR') + ' XAF / nuit' : '— XAF / nuit';
+  document.getElementById('weekendPreview').textContent =
+    weekend ? 'Week-end : ' + parseInt(weekend).toLocaleString('fr-FR') + ' XAF' : '';
+}
+document.getElementById('id_price_per_night').addEventListener('input', updatePreview);
+document.getElementById('id_price_weekend').addEventListener('input', updatePreview);
+updatePreview();
+</script>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gerer — {{ property.name }} | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- En-tete -->
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+    <div>
+      <a href="{% url 'properties:my_properties' %}" class="text-decoration-none text-muted small">
+        <i class="bi bi-arrow-left me-1"></i>Mes etablissements
+      </a>
+      <div class="d-flex align-items-center gap-2 mt-1">
+        <h3 class="fw-bold mb-0">{{ property.name }}</h3>
+        <span class="badge {% if property.status == 'ACTIVE' %}bg-success{% elif property.status == 'PENDING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+          {{ property.get_status_display }}
+        </span>
+      </div>
+      <p class="text-muted small mb-0">
+        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ property.city }}
+        {% if property.neighborhood %} — {{ property.neighborhood }}{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'properties:detail' property.slug %}" target="_blank" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-eye me-1"></i>Voir en ligne
+      </a>
+      <a href="{% url 'properties:property_edit' property.slug %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-pencil me-1"></i>Modifier infos
+      </a>
+    </div>
+  </div>
+
+  {% if property.status == 'PENDING' %}
+  <div class="alert alert-warning rounded-4 d-flex gap-2 mb-4">
+    <i class="bi bi-hourglass-split flex-shrink-0 mt-1"></i>
+    <div>
+      <strong>En attente de validation</strong> — Votre etablissement sera visible publiquement
+      apres validation par notre equipe (sous 24-48h).
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stats rapides -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+        <div class="fw-bold fs-3 text-primary">{{ rooms.count }}</div>
+        <div class="text-muted small">Chambre{{ rooms.count|pluralize }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+        <div class="fw-bold fs-3 text-info">{{ photos.count }}</div>
+        <div class="text-muted small">Photo{{ photos.count|pluralize }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+        {% with avg=property.get_average_rating %}
+        <div class="fw-bold fs-3 text-success">{{ avg|default:"—" }}</div>
+        {% endwith %}
+        <div class="text-muted small">Note moyenne</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+        {% with p=property.get_min_price %}
+        <div class="fw-bold fs-5 text-warning">{{ p|floatformat:0|default:"—" }}</div>
+        {% endwith %}
+        <div class="text-muted small">A partir de (XAF)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Colonne photos -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-images me-2 text-primary"></i>Photos</h6>
+          <a href="{% url 'properties:manage_photos' property.slug %}" class="btn btn-sm btn-outline-primary">
+            Gerer <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+
+        {% if photos %}
+        <div class="row g-2">
+          {% for photo in photos|slice:":6" %}
+          <div class="col-4">
+            <div class="position-relative rounded-3 overflow-hidden" style="aspect-ratio:1">
+              <img src="{{ photo.image.url }}" class="w-100 h-100 object-fit-cover" alt="">
+              {% if photo.is_main %}
+              <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-1" style="font-size:.6rem">
+                <i class="bi bi-star-fill"></i>
+              </span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if photos.count > 6 %}
+        <p class="text-muted small mt-2 mb-0">+{{ photos.count|add:"-6" }} autre{{ photos.count|add:"-6"|pluralize }}</p>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-4 text-muted">
+          <i class="bi bi-image fs-1 opacity-30 d-block mb-2"></i>
+          <p class="small mb-2">Aucune photo</p>
+          <a href="{% url 'properties:manage_photos' property.slug %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-cloud-upload me-1"></i>Ajouter des photos
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Equipements -->
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-check2-square me-2 text-primary"></i>Equipements</h6>
+        {% if property.amenities.all %}
+        <div class="d-flex flex-wrap gap-1">
+          {% for am in property.amenities.all|slice:":10" %}
+          <span class="badge bg-light text-secondary border" style="font-size:.7rem">
+            <i class="{{ am.icon }} me-1"></i>{{ am.name }}
+          </span>
+          {% endfor %}
+          {% if property.amenities.count > 10 %}
+          <span class="badge bg-light text-secondary border" style="font-size:.7rem">
+            +{{ property.amenities.count|add:"-10" }}
+          </span>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-2">Aucun equipement renseigne</p>
+        {% endif %}
+        <a href="{% url 'properties:property_edit' property.slug %}#tab-amenities"
+           class="btn btn-outline-secondary btn-sm w-100 mt-3">
+          <i class="bi bi-pencil me-1"></i>Modifier les equipements
+        </a>
+      </div>
+    </div>
+
+    <!-- Colonne chambres -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0"><i class="bi bi-door-open me-2 text-primary"></i>Chambres ({{ rooms.count }})</h6>
+          <a href="{% url 'properties:room_create' property.slug %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Ajouter une chambre
+          </a>
+        </div>
+        <div class="card-body p-3">
+          {% if rooms %}
+          {% for room in rooms %}
+          <div class="card border rounded-4 mb-3 overflow-hidden">
+            <div class="row g-0">
+              <!-- Photo -->
+              <div class="col-md-2">
+                {% with photo=room.get_main_photo %}
+                {% if photo %}
+                <img src="{{ photo.image.url }}" class="img-fluid h-100 w-100" alt="{{ room.name }}"
+                     style="object-fit:cover;min-height:100px">
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center h-100" style="min-height:100px">
+                  <i class="bi bi-door-open text-muted fs-3 opacity-30"></i>
+                </div>
+                {% endif %}
+                {% endwith %}
+              </div>
+              <!-- Infos -->
+              <div class="col-md-7">
+                <div class="card-body p-3">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <h6 class="fw-bold mb-0">{{ room.name }}</h6>
+                    {% if not room.is_available %}
+                    <span class="badge bg-secondary" style="font-size:.65rem">Inactive</span>
+                    {% endif %}
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 small text-muted mb-1">
+                    <span><i class="bi bi-tag me-1"></i>{{ room.get_room_type_display }}</span>
+                    <span><i class="bi bi-people me-1"></i>{{ room.max_adults }} adultes
+                      {% if room.max_children %}+ {{ room.max_children }} enf.{% endif %}</span>
+                    <span><i class="bi bi-moon me-1"></i>{{ room.get_bed_type_display }}</span>
+                  </div>
+                  <div class="fw-bold text-primary">
+                    {{ room.price_per_night|floatformat:0 }} XAF
+                    <span class="text-muted fw-normal small">/ nuit</span>
+                    {% if room.price_weekend %}
+                    <span class="text-muted small ms-2">(WE: {{ room.price_weekend|floatformat:0 }})</span>
+                    {% endif %}
+                  </div>
+                  <div class="text-muted small">
+                    <i class="bi bi-stack me-1"></i>{{ room.quantity }} unite{{ room.quantity|pluralize }}
+                  </div>
+                </div>
+              </div>
+              <!-- Actions -->
+              <div class="col-md-3">
+                <div class="card-body p-3 d-flex flex-column gap-2 justify-content-center">
+                  <a href="{% url 'properties:room_edit' property.slug room.id %}"
+                     class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil me-1"></i>Modifier
+                  </a>
+                  <a href="{% url 'properties:room_photos' property.slug room.id %}"
+                     class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-images me-1"></i>Photos ({{ room.room_photos.count }})
+                  </a>
+                  <a href="{% url 'properties:room_calendar' property.slug room.id %}"
+                     class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-calendar3 me-1"></i>Calendrier
+                  </a>
+                  <button class="btn btn-outline-danger btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#delRoom{{ room.id }}">
+                    <i class="bi bi-trash me-1"></i>Desactiver
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal suppression chambre -->
+          <div class="modal fade" id="delRoom{{ room.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0">
+                  <h6 class="modal-title fw-bold text-danger">Desactiver "{{ room.name }}"</h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <p class="small text-muted">
+                    Cette chambre ne sera plus visible par les clients.
+                    Les reservations existantes ne seront pas affectees.
+                  </p>
+                </div>
+                <div class="modal-footer border-0">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                  <form method="post" action="{% url 'properties:room_delete' property.slug room.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm px-3">Confirmer</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+
+          {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-door-open fs-1 opacity-30 d-block mb-2"></i>
+            <p class="mb-3">Aucune chambre ajoutee</p>
+            <a href="{% url 'properties:room_create' property.slug %}" class="btn btn-primary px-4">
+              <i class="bi bi-plus-circle me-2"></i>Ajouter votre premiere chambre
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Zone danger -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 mt-4 border-start border-4 border-danger">
+        <h6 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle me-2"></i>Zone sensible</h6>
+        <p class="text-muted small mb-3">
+          La desactivation rend l'etablissement invisible pour les clients.
+          Cette action peut etre annulee en contactant le support.
+        </p>
+        <button class="btn btn-outline-danger btn-sm" style="width:fit-content"
+                data-bs-toggle="modal" data-bs-target="#delPropModal">
+          <i class="bi bi-trash me-1"></i>Desactiver cet etablissement
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal suppression etablissement -->
+<div class="modal fade" id="delPropModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0">
+        <h6 class="modal-title fw-bold text-danger">Desactiver "{{ property.name }}"</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted">
+          Toutes les chambres seront masquees. Les reservations existantes
+          continueront d'etre gerees normalement.
+        </p>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+        <form method="post" action="{% url 'properties:property_delete' property.slug %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm px-3">Confirmer la desactivation</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

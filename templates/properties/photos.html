@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Photos — {{ property.name }} | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="mb-4">
+    <a href="{% url 'properties:manage_property' property.slug %}" class="text-decoration-none text-muted small">
+      <i class="bi bi-arrow-left me-1"></i>{{ property.name }}
+    </a>
+    <h3 class="fw-bold mb-0 mt-1"><i class="bi bi-images me-2 text-primary"></i>Photos de l'etablissement</h3>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Formulaire upload -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top:80px">
+        <h6 class="fw-bold mb-3"><i class="bi bi-cloud-upload me-2 text-primary"></i>Ajouter une photo</h6>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <!-- Zone de drop -->
+          <div class="upload-zone border-2 border-dashed rounded-4 p-4 text-center mb-3"
+               style="border-color:#dee2e6;cursor:pointer" onclick="document.getElementById('id_image').click()">
+            <i class="bi bi-cloud-arrow-up fs-1 text-primary opacity-50"></i>
+            <p class="small text-muted mb-0 mt-2">Cliquez pour choisir une image</p>
+            <p class="text-muted" style="font-size:.7rem">JPG, PNG — Max 5 Mo</p>
+            <div id="previewContainer" class="mt-2 d-none">
+              <img id="previewImg" class="rounded-3" style="max-width:100%;max-height:150px">
+            </div>
+          </div>
+          {{ form.image }}
+          {% if form.image.errors %}<div class="text-danger small">{{ form.image.errors.0 }}</div>{% endif %}
+
+          <div class="mb-3 mt-3">
+            <label class="form-label small fw-semibold">Legende</label>
+            {{ form.caption }}
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Ordre</label>
+              {{ form.order }}
+            </div>
+            <div class="col-6 d-flex align-items-end pb-2">
+              <div class="form-check">
+                {{ form.is_main }}
+                <label class="form-check-label small" for="id_is_main">Photo principale</label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 fw-semibold">
+            <i class="bi bi-plus-circle me-2"></i>Ajouter la photo
+          </button>
+        </form>
+
+        <div class="alert alert-info rounded-3 mt-3 mb-0 py-2">
+          <small>
+            <i class="bi bi-lightbulb me-1"></i>
+            La photo marquee "principale" sera affichee en premier dans les listes de recherche.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Galerie -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h6 class="fw-bold mb-3">{{ photos.count }} photo{{ photos.count|pluralize }}</h6>
+
+        {% if photos %}
+        <div class="row g-3">
+          {% for photo in photos %}
+          <div class="col-md-4 col-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+              <div class="position-relative" style="aspect-ratio:4/3">
+                <img src="{{ photo.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ photo.caption }}">
+                {% if photo.is_main %}
+                <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2">
+                  <i class="bi bi-star-fill me-1"></i>Principale
+                </span>
+                {% endif %}
+              </div>
+              <div class="card-body p-2">
+                {% if photo.caption %}
+                <p class="small text-muted mb-2 text-truncate">{{ photo.caption }}</p>
+                {% endif %}
+                <div class="d-flex gap-1">
+                  {% if not photo.is_main %}
+                  <form method="post" action="{% url 'properties:photo_set_main' property.slug photo.id %}" class="flex-grow-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-warning btn-sm w-100" style="font-size:.7rem">
+                      <i class="bi bi-star me-1"></i>Principale
+                    </button>
+                  </form>
+                  {% endif %}
+                  <form method="post" action="{% url 'properties:photo_delete' property.slug photo.id %}"
+                        onsubmit="return confirm('Supprimer cette photo ?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm" style="font-size:.7rem">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-images fs-1 opacity-30 d-block mb-2"></i>
+          Aucune photo. Ajoutez-en depuis le formulaire a gauche.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('id_image').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      document.getElementById('previewImg').src = ev.target.result;
+      document.getElementById('previewContainer').classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+  }
+});
+// Cacher le input file natif (rendu via la zone custom)
+document.getElementById('id_image').style.display = 'none';
+</script>
+{% endblock %}

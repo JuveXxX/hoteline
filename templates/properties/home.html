@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}HotelCongo — Reservez votre hotel au Congo Brazzaville{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero-section position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 50%, #084298 100%); min-height: 520px;">
+
+  <!-- Motif decoratif -->
+  <div class="position-absolute top-0 end-0 opacity-10" style="font-size:20rem;line-height:1;color:#fff;pointer-events:none">
+    <i class="bi bi-building"></i>
+  </div>
+
+  <div class="container position-relative py-5">
+    <div class="row align-items-center min-vh-50 py-4">
+
+      <!-- Texte hero -->
+      <div class="col-lg-6 text-white mb-4 mb-lg-0">
+        <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-semibold">
+          <i class="bi bi-geo-alt-fill me-1"></i>Congo Brazzaville
+        </span>
+        <h1 class="display-4 fw-bold lh-sm mb-3">
+          Trouvez l'hotel<br>
+          <span class="text-warning">parfait</span> au Congo
+        </h1>
+        <p class="lead opacity-85 mb-4">
+          Réservez facilement vos hotels et appartements à Brazzaville, Pointe-Noire et partout au Congo.
+          Payez avec MTN Money, Airtel Money ou carte bancaire.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <div class="d-flex align-items-center gap-2 text-white-50 small">
+            <i class="bi bi-shield-check text-success fs-5"></i>
+            Paiement sécurisé
+          </div>
+          <div class="d-flex align-items-center gap-2 text-white-50 small">
+            <i class="bi bi-phone text-warning fs-5"></i>
+            MTN & Airtel Money
+          </div>
+          <div class="d-flex align-items-center gap-2 text-white-50 small">
+            <i class="bi bi-clock text-info fs-5"></i>
+            Confirmation immédiate
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats hero -->
+      <div class="col-lg-6">
+        <div class="row g-3 justify-content-end">
+          <div class="col-4">
+            <div class="card border-0 bg-white bg-opacity-15 text-white text-center p-3 rounded-4 backdrop-blur">
+              <div class="fw-bold fs-2">{{ stats.total_properties }}+</div>
+              <div class="small opacity-75">Etablissements</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card border-0 bg-white bg-opacity-15 text-white text-center p-3 rounded-4 mt-3">
+              <div class="fw-bold fs-2">{{ stats.total_cities }}+</div>
+              <div class="small opacity-75">Villes</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card border-0 bg-white bg-opacity-15 text-white text-center p-3 rounded-4">
+              <div class="fw-bold fs-2">{{ stats.total_reviews }}+</div>
+              <div class="small opacity-75">Avis clients</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire de recherche -->
+    <div class="search-box card border-0 shadow-lg rounded-4 p-4 mt-2" style="margin-bottom: -3rem; position: relative; z-index: 10;">
+      <form method="get" action="{% url 'properties:list' %}">
+        <div class="row g-3 align-items-end">
+
+          <!-- Destination -->
+          <div class="col-lg-3 col-md-6">
+            <label class="form-label small fw-semibold text-muted mb-1">
+              <i class="bi bi-geo-alt-fill text-primary me-1"></i>Destination
+            </label>
+            <select name="ville" class="form-select form-select-lg border-0 bg-light">
+              <option value="">Toutes les villes</option>
+              <option value="Brazzaville">Brazzaville</option>
+              <option value="Pointe-Noire">Pointe-Noire</option>
+              <option value="Dolisie">Dolisie</option>
+              <option value="Nkayi">Nkayi</option>
+              <option value="Impfondo">Impfondo</option>
+              <option value="Ouesso">Ouesso</option>
+              <option value="Madingou">Madingou</option>
+              <option value="Sibiti">Sibiti</option>
+              <option value="Gamboma">Gamboma</option>
+            </select>
+          </div>
+
+          <!-- Arrivee -->
+          <div class="col-lg-2 col-md-6">
+            <label class="form-label small fw-semibold text-muted mb-1">
+              <i class="bi bi-calendar-check text-primary me-1"></i>Arrivée
+            </label>
+            <input type="date" name="checkin" class="form-control form-control-lg border-0 bg-light"
+                   min="{{ today }}" value="{{ request.GET.checkin }}">
+          </div>
+
+          <!-- Depart -->
+          <div class="col-lg-2 col-md-6">
+            <label class="form-label small fw-semibold text-muted mb-1">
+              <i class="bi bi-calendar-x text-primary me-1"></i>Départ
+            </label>
+            <input type="date" name="checkout" class="form-control form-control-lg border-0 bg-light"
+                   min="{{ today }}" value="{{ request.GET.checkout }}">
+          </div>
+
+          <!-- Voyageurs -->
+          <div class="col-lg-2 col-md-6">
+            <label class="form-label small fw-semibold text-muted mb-1">
+              <i class="bi bi-people-fill text-primary me-1"></i>Voyageurs
+            </label>
+            <select name="adultes" class="form-select form-select-lg border-0 bg-light">
+              {% for i in "12345678" %}
+              <option value="{{ i }}">{{ i }} adulte{% if i != '1' %}s{% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Bouton -->
+          <div class="col-lg-3">
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold shadow-sm">
+              <i class="bi bi-search me-2"></i>Rechercher
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtres rapides -->
+        <div class="d-flex gap-2 flex-wrap mt-3 pt-3 border-top">
+          <span class="text-muted small me-1 align-self-center">Populaire :</span>
+          <a href="{% url 'properties:list' %}?type=HOTEL" class="badge bg-light text-dark border text-decoration-none px-3 py-2">
+            <i class="bi bi-building me-1"></i>Hotels
+          </a>
+          <a href="{% url 'properties:list' %}?type=APARTMENT" class="badge bg-light text-dark border text-decoration-none px-3 py-2">
+            <i class="bi bi-house me-1"></i>Appartements
+          </a>
+          <a href="{% url 'properties:list' %}?etoiles=4" class="badge bg-light text-dark border text-decoration-none px-3 py-2">
+            <i class="bi bi-star-fill text-warning me-1"></i>4 étoiles
+          </a>
+          <a href="{% url 'properties:list' %}?ville=Brazzaville" class="badge bg-light text-dark border text-decoration-none px-3 py-2">
+            <i class="bi bi-geo-alt me-1"></i>Brazzaville
+          </a>
+          <a href="{% url 'properties:list' %}?ville=Pointe-Noire" class="badge bg-light text-dark border text-decoration-none px-3 py-2">
+            <i class="bi bi-geo-alt me-1"></i>Pointe-Noire
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- espace pour le formulaire qui depasse -->
+<div style="padding-top: 3.5rem;"></div>
+
+
+<!-- ETABLISSEMENTS EN VEDETTE -->
+{% if featured %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="badge bg-warning text-dark mb-2">Sélection</span>
+        <h2 class="fw-bold mb-0">Etablissements en vedette</h2>
+        <p class="text-muted mb-0">Les meilleurs hotels et appartements sélectionnés pour vous</p>
+      </div>
+      <a href="{% url 'properties:list' %}" class="btn btn-outline-primary d-none d-md-inline-flex">
+        Tout voir <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for prop in featured %}
+      {% include 'partials/property_card.html' with property=prop featured=True %}
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-4 d-md-none">
+      <a href="{% url 'properties:list' %}" class="btn btn-outline-primary">
+        Voir tous les etablissements <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+
+<!-- / VILLES -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge bg-primary mb-2">Destinations</span>
+      <h2 class="fw-bold">Explorez le Congo Brazzaville</h2>
+      <p class="text-muted">Trouvez votre hotel dans chaque ville du pays</p>
+    </div>
+
+    <div class="row g-3">
+      <!-- Brazzaville - grande carte -->
+      <div class="col-md-6">
+        <a href="{% url 'properties:list' %}?ville=Brazzaville" class="text-decoration-none">
+          <div class="city-card position-relative rounded-4 overflow-hidden"
+               style="height: 280px; background: linear-gradient(160deg, #1a237e, #283593);">
+            <div class="position-absolute bottom-0 start-0 p-4 text-white">
+              <h3 class="fw-bold mb-1">Brazzaville</h3>
+              <p class="opacity-75 mb-2">Capitale du Congo</p>
+              <span class="badge bg-white text-primary">
+                {% for c in cities_data %}{% if c.city == 'Brazzaville' %}{{ c.count }} établissement{% if c.count > 1 %}s{% endif %}{% endif %}{% endfor %}
+              </span>
+            </div>
+            <div class="position-absolute top-0 end-0 p-3 opacity-20" style="font-size:8rem">
+              <i class="bi bi-buildings text-white"></i>
+            </div>
+            <div class="city-overlay position-absolute top-0 start-0 w-100 h-100"
+                 style="background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);"></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Pointe-Noire + autres villes -->
+      <div class="col-md-6">
+        <div class="row g-3">
+          <div class="col-12">
+            <a href="{% url 'properties:list' %}?ville=Pointe-Noire" class="text-decoration-none">
+              <div class="city-card position-relative rounded-4 overflow-hidden"
+                   style="height: 130px; background: linear-gradient(160deg, #0d47a1, #1565c0);">
+                <div class="position-absolute bottom-0 start-0 p-3 text-white">
+                  <h4 class="fw-bold mb-0">Pointe-Noire</h4>
+                  <small class="opacity-75">Capitale économique</small>
+                </div>
+                <div class="position-absolute top-0 end-0 p-2 opacity-20" style="font-size:5rem">
+                  <i class="bi bi-water text-white"></i>
+                </div>
+                <div class="position-absolute top-0 start-0 w-100 h-100"
+                     style="background:linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%);"></div>
+              </div>
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{% url 'properties:list' %}?ville=Dolisie" class="text-decoration-none">
+              <div class="city-card position-relative rounded-4 overflow-hidden"
+                   style="height: 130px; background: linear-gradient(160deg, #1b5e20, #2e7d32);">
+                <div class="position-absolute bottom-0 start-0 p-3 text-white">
+                  <h5 class="fw-bold mb-0">Dolisie</h5>
+                </div>
+                <div class="position-absolute top-0 start-0 w-100 h-100"
+                     style="background:linear-gradient(to top,rgba(0,0,0,0.5) 0%,transparent 60%);"></div>
+              </div>
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{% url 'properties:list' %}" class="text-decoration-none">
+              <div class="city-card position-relative rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
+                   style="height: 130px; background: linear-gradient(160deg, #4a148c, #6a1b9a);">
+                <div class="text-center text-white">
+                  <i class="bi bi-plus-circle fs-2 mb-1"></i>
+                  <div class="fw-semibold">Autres villes</div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- COMMENT CA MARCHE -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge bg-success mb-2">Simple et rapide</span>
+      <h2 class="fw-bold">Comment ca marche ?</h2>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="step-circle bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow"
+             style="width:72px;height:72px;font-size:1.8rem">
+          <i class="bi bi-search"></i>
+        </div>
+        <h5 class="fw-bold">1. Recherchez</h5>
+        <p class="text-muted small">Entrez votre destination, vos dates et le nombre de voyageurs</p>
+      </div>
+      <div class="col-md-3">
+        <div class="step-circle bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow"
+             style="width:72px;height:72px;font-size:1.8rem">
+          <i class="bi bi-building-check"></i>
+        </div>
+        <h5 class="fw-bold">2. Choisissez</h5>
+        <p class="text-muted small">Comparez les établissements, lisez les avis et sélectionnez votre chambre</p>
+      </div>
+      <div class="col-md-3">
+        <div class="step-circle bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow"
+             style="width:72px;height:72px;font-size:1.8rem">
+          <i class="bi bi-phone"></i>
+        </div>
+        <h5 class="fw-bold">3. Payez</h5>
+        <p class="text-muted small">Réglez par MTN Money, Airtel Money, PayPal, carte ou sur place</p>
+      </div>
+      <div class="col-md-3">
+        <div class="step-circle bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow"
+             style="width:72px;height:72px;font-size:1.8rem">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <h5 class="fw-bold">4. Profitez !</h5>
+        <p class="text-muted small">Recevez votre confirmation et votre QR code. Bon sejour !</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PAIEMENTS ACCEPTES -->
+<section class="py-4 bg-light border-top border-bottom">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-md-3 text-center text-md-start">
+        <h6 class="fw-bold text-muted mb-0">
+          <i class="bi bi-shield-lock-fill text-success me-2"></i>
+          Paiements acceptes
+        </h6>
+      </div>
+      <div class="col-md-9">
+        <div class="d-flex gap-3 flex-wrap justify-content-center justify-content-md-start align-items-center">
+          <div class="payment-badge d-flex align-items-center gap-2 bg-white rounded-3 px-3 py-2 shadow-sm border">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                  style="width:32px;height:32px;background:#ffcb00">
+              <i class="bi bi-phone-fill text-dark"></i>
+            </span>
+            <div>
+              <div class="fw-bold small lh-1">MTN Money</div>
+              <div class="text-muted" style="font-size:.7rem">Mobile Money</div>
+            </div>
+          </div>
+          <div class="payment-badge d-flex align-items-center gap-2 bg-white rounded-3 px-3 py-2 shadow-sm border">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                  style="width:32px;height:32px;background:#e31837">
+              <i class="bi bi-phone-fill text-white"></i>
+            </span>
+            <div>
+              <div class="fw-bold small lh-1">Airtel Money</div>
+              <div class="text-muted" style="font-size:.7rem">Mobile Money</div>
+            </div>
+          </div>
+          <div class="payment-badge d-flex align-items-center gap-2 bg-white rounded-3 px-3 py-2 shadow-sm border">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                  style="width:32px;height:32px;background:#003087">
+              <i class="bi bi-paypal text-white"></i>
+            </span>
+            <div>
+              <div class="fw-bold small lh-1">PayPal</div>
+              <div class="text-muted" style="font-size:.7rem">International</div>
+            </div>
+          </div>
+          <div class="payment-badge d-flex align-items-center gap-2 bg-white rounded-3 px-3 py-2 shadow-sm border">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                  style="width:32px;height:32px;background:#1a1f71">
+              <i class="bi bi-credit-card-2-front-fill text-white"></i>
+            </span>
+            <div>
+              <div class="fw-bold small lh-1">Carte bancaire</div>
+              <div class="text-muted" style="font-size:.7rem">Visa / Mastercard</div>
+            </div>
+          </div>
+          <div class="payment-badge d-flex align-items-center gap-2 bg-white rounded-3 px-3 py-2 shadow-sm border">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                  style="width:32px;height:32px;background:#198754">
+              <i class="bi bi-cash-coin text-white"></i>
+            </span>
+            <div>
+              <div class="fw-bold small lh-1">Sur place</div>
+              <div class="text-muted" style="font-size:.7rem">Cash a l'arrivee</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- DERNIERS ETABLISSEMENTS -->
+{% if latest %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="badge bg-info mb-2">Nouveautes</span>
+        <h2 class="fw-bold mb-0">Nouveaux etablissements</h2>
+      </div>
+      <a href="{% url 'properties:list' %}?tri=recent" class="btn btn-outline-primary d-none d-md-inline-flex">
+        Voir plus <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="row g-4">
+      {% for prop in latest %}
+      {% include 'partials/property_card.html' with property=prop %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+
+<!-- CTA HOTELIER -->
+<section class="py-5" style="background: linear-gradient(135deg, #198754 0%, #146c43 100%);">
+  <div class="container text-center text-white py-3">
+    <i class="bi bi-building-add fs-1 mb-3 d-block opacity-75"></i>
+    <h2 class="fw-bold mb-3">Vous etes proprietaire d'un hotel ou appartement ?</h2>
+    <p class="lead opacity-85 mb-4 mx-auto" style="max-width:600px">
+      Rejoignez notre plateforme et commencez a recevoir des reservations des aujourd'hui.
+      Inscription gratuite, paiements securises et tableau de bord complet.
+    </p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'accounts:register_hotelier' %}" class="btn btn-warning btn-lg fw-bold px-4">
+        <i class="bi bi-person-plus me-2"></i>Inscrire mon etablissement
+      </a>
+      <a href="#" class="btn btn-outline-light btn-lg px-4">
+        <i class="bi bi-info-circle me-2"></i>En savoir plus
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Definir la date min = aujourd'hui pour les champs date
+const today = new Date().toISOString().split('T')[0];
+document.querySelectorAll('input[type="date"]').forEach(el => {
+  if (!el.value) el.min = today;
+});
+
+// Synchroniser les dates : checkout >= checkin
+const checkinInput  = document.querySelector('input[name="checkin"]');
+const checkoutInput = document.querySelector('input[name="checkout"]');
+if (checkinInput && checkoutInput) {
+  checkinInput.addEventListener('change', function () {
+    if (checkoutInput.value && checkoutInput.value <= this.value) {
+      const next = new Date(this.value);
+      next.setDate(next.getDate() + 1);
+      checkoutInput.value = next.toISOString().split('T')[0];
+    }
+    checkoutInput.min = this.value;
+  });
+}
+</script>
+{% endblock %}

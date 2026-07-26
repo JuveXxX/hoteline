@@ -1,0 +1,196 @@
+{% extends 'accounts/auth_base.html' %}
+{% load static %}
+
+{% block title %}Inscrire mon établissement — HotelCongo{% endblock %}
+{% block auth_subtitle %}Rejoignez notre réseau d'hôtels au Congo{% endblock %}
+
+{% block auth_content %}
+
+<!-- Onglets -->
+<div class="d-flex gap-2 mb-4">
+  <a href="{% url 'accounts:register_client' %}" class="btn btn-outline-primary flex-fill">
+    <i class="bi bi-person me-1"></i>Je suis client
+  </a>
+  <a href="{% url 'accounts:register_hotelier' %}" class="btn btn-success flex-fill active">
+    <i class="bi bi-building me-1"></i>Je suis hôtelier
+  </a>
+</div>
+
+<!-- Alerte info -->
+<div class="alert alert-info d-flex gap-2 py-2 mb-4">
+  <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+  <small>Votre compte sera validé par notre équipe sous 24h avant publication.</small>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <!-- Étapes accordéon -->
+  <div class="accordion mb-3" id="regAccordion">
+
+    <!-- Étape 1 : Responsable -->
+    <div class="accordion-item border rounded-3 mb-2">
+      <h2 class="accordion-header">
+        <button class="accordion-button rounded-3 fw-semibold" type="button"
+                data-bs-toggle="collapse" data-bs-target="#step1">
+          <span class="badge bg-primary me-2">1</span> Responsable de l'établissement
+        </button>
+      </h2>
+      <div id="step1" class="accordion-collapse collapse show" data-bs-parent="#regAccordion">
+        <div class="accordion-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Prénom *</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Nom *</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Email *</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Téléphone *</label>
+              {{ form.phone }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Étape 2 : Établissement -->
+    <div class="accordion-item border rounded-3 mb-2">
+      <h2 class="accordion-header">
+        <button class="accordion-button collapsed rounded-3 fw-semibold" type="button"
+                data-bs-toggle="collapse" data-bs-target="#step2">
+          <span class="badge bg-success me-2">2</span> Informations de l'établissement
+        </button>
+      </h2>
+      <div id="step2" class="accordion-collapse collapse" data-bs-parent="#regAccordion">
+        <div class="accordion-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Raison sociale / Nom *</label>
+              {{ form.company_name }}
+              {% if form.company_name.errors %}<div class="text-danger small">{{ form.company_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">RCCM <span class="text-muted">(optionnel)</span></label>
+              {{ form.rccm_number }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">NIF <span class="text-muted">(optionnel)</span></label>
+              {{ form.nif_number }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Étape 3 : Mobile Money -->
+    <div class="accordion-item border rounded-3 mb-2">
+      <h2 class="accordion-header">
+        <button class="accordion-button collapsed rounded-3 fw-semibold" type="button"
+                data-bs-toggle="collapse" data-bs-target="#step3">
+          <span class="badge bg-warning text-dark me-2">3</span> Compte de réception des paiements
+        </button>
+      </h2>
+      <div id="step3" class="accordion-collapse collapse" data-bs-parent="#regAccordion">
+        <div class="accordion-body">
+          <p class="text-muted small mb-3">Les paiements vous seront reversés sur ces numéros après chaque réservation.</p>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label small fw-semibold">
+                <span class="badge bg-warning text-dark me-1">MTN</span> Numéro MTN Money
+              </label>
+              {{ form.mtn_money_number }}
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">
+                <span class="badge bg-danger me-1">Airtel</span> Numéro Airtel Money
+              </label>
+              {{ form.airtel_money_num }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Étape 4 : Mot de passe -->
+    <div class="accordion-item border rounded-3">
+      <h2 class="accordion-header">
+        <button class="accordion-button collapsed rounded-3 fw-semibold" type="button"
+                data-bs-toggle="collapse" data-bs-target="#step4">
+          <span class="badge bg-secondary me-2">4</span> Sécurité du compte
+        </button>
+      </h2>
+      <div id="step4" class="accordion-collapse collapse" data-bs-parent="#regAccordion">
+        <div class="accordion-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Mot de passe *</label>
+              <div class="input-group">
+                {{ form.password1 }}
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="togglePwd('id_password1','eye1')">
+                  <i class="bi bi-eye" id="eye1"></i>
+                </button>
+              </div>
+              {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Confirmer le mot de passe *</label>
+              <div class="input-group">
+                {{ form.password2 }}
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="togglePwd('id_password2','eye2')">
+                  <i class="bi bi-eye" id="eye2"></i>
+                </button>
+              </div>
+              {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CGU -->
+  <div class="form-check mb-4">
+    {{ form.accept_terms }}
+    <label class="form-check-label small" for="id_accept_terms">
+      J'accepte les <a href="#" class="text-success">conditions d'utilisation</a>
+      et la <a href="#" class="text-success">charte des hôteliers</a> *
+    </label>
+    {% if form.accept_terms.errors %}<div class="text-danger small">{{ form.accept_terms.errors.0 }}</div>{% endif %}
+  </div>
+
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger py-2">{{ form.non_field_errors.0 }}</div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
+    <i class="bi bi-building-add me-2"></i>Soumettre ma demande d'inscription
+  </button>
+</form>
+
+<p class="text-center text-muted small mt-3 mb-0">
+  Déjà un compte ? <a href="{% url 'accounts:login' %}" class="text-primary fw-semibold">Se connecter</a>
+</p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd(id, iconId) {
+  const input = document.getElementById(id);
+  const icon  = document.getElementById(iconId);
+  input.type  = input.type === 'password' ? 'text' : 'password';
+  icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+</script>
+{% endblock %}

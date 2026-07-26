@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Calendrier — {{ room.name }} | HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="mb-4">
+    <a href="{% url 'properties:manage_property' property.slug %}" class="text-decoration-none text-muted small">
+      <i class="bi bi-arrow-left me-1"></i>{{ property.name }}
+    </a>
+    <h3 class="fw-bold mb-0 mt-1"><i class="bi bi-calendar3 me-2 text-primary"></i>Calendrier — {{ room.name }}</h3>
+    <p class="text-muted small mb-0">Gerez les blocages et tarifs speciaux de cette chambre</p>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Calendrier visuel -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0" id="calMonthLabel"></h6>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" onclick="changeMonth(-1)">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <button class="btn btn-outline-secondary" onclick="changeMonth(1)">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Legende -->
+        <div class="d-flex gap-3 mb-3 flex-wrap small">
+          <span><span class="legend-dot" style="background:#dc3545"></span> Reserve</span>
+          <span><span class="legend-dot" style="background:#ffc107"></span> Bloque</span>
+          <span><span class="legend-dot" style="background:#198754"></span> Prix special</span>
+          <span><span class="legend-dot" style="background:#e9ecef"></span> Disponible</span>
+        </div>
+
+        <!-- Grille calendrier -->
+        <div class="row g-1 mb-1">
+          {% for day in "L,M,M,J,V,S,D"|split:"," %}
+          <div class="col text-center fw-semibold text-muted small">{{ day }}</div>
+          {% endfor %}
+        </div>
+        <div id="calendarGrid" class="row g-1"></div>
+      </div>
+    </div>
+
+    <!-- Formulaire blocage -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>Bloquer / Tarif special</h6>
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Du</label>
+              {{ form.start_date }}
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Au</label>
+              {{ form.end_date }}
+            </div>
+          </div>
+          {% if form.start_date.errors or form.end_date.errors or form.non_field_errors %}
+          <div class="text-danger small mb-2">
+            {{ form.non_field_errors.0 }}{{ form.start_date.errors.0 }}{{ form.end_date.errors.0 }}
+          </div>
+          {% endif %}
+
+          <div class="form-check mb-3">
+            {{ form.is_blocked }}
+            <label class="form-check-label small fw-semibold" for="id_is_blocked">
+              Bloquer cette periode (indisponible)
+            </label>
+          </div>
+
+          <div class="mb-3" id="reasonField">
+            <label class="form-label small fw-semibold">Raison du blocage</label>
+            {{ form.block_reason }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Prix special (XAF)</label>
+            {{ form.custom_price }}
+            <div class="form-text">Pour appliquer un tarif different sur cette periode</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Notes</label>
+            {{ form.notes }}
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 fw-semibold">
+            <i class="bi bi-check-circle me-2"></i>Enregistrer
+          </button>
+        </form>
+      </div>
+
+      <!-- Liste des regles -->
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-list-ul me-2 text-primary"></i>Periodes configurees</h6>
+        {% if rules %}
+        {% for rule in rules %}
+        <div class="d-flex justify-content-between align-items-start py-2 border-bottom">
+          <div>
+            <div class="small fw-semibold">
+              {{ rule.start_date|date:"d/m/Y" }} → {{ rule.end_date|date:"d/m/Y" }}
+            </div>
+            {% if rule.is_blocked %}
+            <span class="badge bg-warning text-dark" style="font-size:.65rem">
+              {{ rule.get_block_reason_display }}
+            </span>
+            {% endif %}
+            {% if rule.custom_price %}
+            <span class="badge bg-success" style="font-size:.65rem">
+              {{ rule.custom_price|floatformat:0 }} XAF
+            </span>
+            {% endif %}
+            {% if rule.notes %}
+            <div class="text-muted" style="font-size:.7rem">{{ rule.notes }}</div>
+            {% endif %}
+          </div>
+          <form method="post" action="{% url 'properties:availability_delete' property.slug room.id rule.id %}"
+                onsubmit="return confirm('Supprimer cette periode ?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:.7rem">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted small mb-0">Aucune periode configuree</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.legend-dot {
+  display:inline-block; width:10px; height:10px; border-radius:50%;
+  margin-right:4px; vertical-align:middle;
+}
+.cal-day {
+  aspect-ratio:1; border-radius:8px; display:flex; align-items:center;
+  justify-content:center; font-size:.8rem; font-weight:500; cursor:default;
+  position:relative;
+}
+.cal-day.other-month { opacity:.25; }
+.cal-day .price-tag {
+  position:absolute; bottom:2px; font-size:.55rem; opacity:.8;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const bookings = {{ bookings_json|safe }};
+const rules    = {{ rules_json|safe }};
+
+let currentDate = new Date();
+
+function changeMonth(delta) {
+  currentDate.setMonth(currentDate.getMonth() + delta);
+  renderCalendar();
+}
+
+function dateInRange(date, start, end) {
+  const d = date.toISOString().split('T')[0];
+  return d >= start && d <= end;
+}
+
+function renderCalendar() {
+  const year  = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  const monthNames = ['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
+  document.getElementById('calMonthLabel').textContent = monthNames[month] + ' ' + year;
+
+  const firstDay = new Date(year, month, 1);
+  const lastDay  = new Date(year, month + 1, 0);
+  // Lundi = 0
+  let startOffset = (firstDay.getDay() + 6) % 7;
+
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+
+  // Jours du mois precedent
+  for (let i = 0; i < startOffset; i++) {
+    const d = new Date(year, month, 1 - (startOffset - i));
+    grid.appendChild(makeDayCell(d, true));
+  }
+  // Jours du mois
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const d = new Date(year, month, day);
+    grid.appendChild(makeDayCell(d, false));
+  }
+}
+
+function makeDayCell(date, otherMonth) {
+  const col = document.createElement('div');
+  col.className = 'col-12 col cal-cell';
+  col.style.flex = '0 0 14.28%';
+  col.style.maxWidth = '14.28%';
+
+  const cell = document.createElement('div');
+  cell.className = 'cal-day' + (otherMonth ? ' other-month' : '');
+
+  let bg = '#e9ecef'; // disponible
+  let priceTag = '';
+
+  const isoDate = date.toISOString().split('T')[0];
+
+  // Verifier reservations
+  for (const b of bookings) {
+    if (dateInRange(date, b.check_in, b.check_out)) {
+      bg = '#dc3545';
+      cell.title = 'Reserve : ' + b.guest_first_name + ' ' + b.guest_last_name + ' (' + b.reference + ')';
+    }
+  }
+  // Verifier regles
+  for (const r of rules) {
+    if (dateInRange(date, r.start_date, r.end_date)) {
+      if (r.is_blocked) {
+        bg = '#ffc107';
+        cell.title = 'Bloque : ' + (r.block_reason || '');
+      }
+      if (r.custom_price) {
+        if (bg === '#e9ecef') bg = '#198754';
+        priceTag = '<div class="price-tag text-white">' + parseInt(r.custom_price/1000) + 'k</div>';
+      }
+    }
+  }
+
+  cell.style.background = bg;
+  cell.style.color = (bg === '#e9ecef') ? '#333' : '#fff';
+  cell.innerHTML = date.getDate() + priceTag;
+
+  col.appendChild(cell);
+  return col;
+}
+
+// Reason field visibility
+function toggleReason() {
+  const checked = document.getElementById('id_is_blocked').checked;
+  document.getElementById('reasonField').style.display = checked ? 'block' : 'none';
+}
+document.getElementById('id_is_blocked').addEventListener('change', toggleReason);
+toggleReason();
+
+renderCalendar();
+</script>
+{% endblock %}

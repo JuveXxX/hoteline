@@ -1,0 +1,82 @@
+{% load static %}
+<footer class="bg-dark text-light pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Logo & description -->
+      <div class="col-lg-4 col-md-6">
+        <h5 class="fw-bold text-warning mb-3">
+          <i class="bi bi-building me-2"></i>HotelCongo
+        </h5>
+        <p class="text-secondary small">
+          La première plateforme de réservation d'hôtels et d'appartements au Congo Brazzaville.
+          Paiement simple et sécurisé par Mobile Money, PayPal ou carte bancaire.
+        </p>
+        <!-- Réseaux sociaux -->
+        <div class="d-flex gap-2 mt-3">
+          <a href="#" class="btn btn-outline-secondary btn-sm"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="btn btn-outline-secondary btn-sm"><i class="bi bi-whatsapp"></i></a>
+          <a href="#" class="btn btn-outline-secondary btn-sm"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="btn btn-outline-secondary btn-sm"><i class="bi bi-twitter-x"></i></a>
+        </div>
+      </div>
+
+      <!-- Liens rapides -->
+      <div class="col-lg-2 col-md-6">
+        <h6 class="fw-semibold text-warning mb-3">Navigation</h6>
+        <ul class="list-unstyled small text-secondary">
+          <li class="mb-2"><a href="{% url 'properties:home' %}" class="text-secondary text-decoration-none hover-light">Accueil</a></li>
+          <li class="mb-2"><a href="{% url 'properties:list' %}" class="text-secondary text-decoration-none">Rechercher</a></li>
+          <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Offres spéciales</a></li>
+          <li class="mb-2"><a href="{% url 'accounts:register_hotelier' %}" class="text-secondary text-decoration-none">Inscrire mon hôtel</a></li>
+        </ul>
+      </div>
+
+      <!-- Destinations -->
+      <div class="col-lg-3 col-md-6">
+        <h6 class="fw-semibold text-warning mb-3">Destinations</h6>
+        <ul class="list-unstyled small text-secondary">
+          <li class="mb-2"><a href="{% url 'properties:list' %}?ville=Brazzaville" class="text-secondary text-decoration-none">
+            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>Brazzaville</a></li>
+          <li class="mb-2"><a href="{% url 'properties:list' %}?ville=Pointe-Noire" class="text-secondary text-decoration-none">
+            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>Pointe-Noire</a></li>
+          <li class="mb-2"><a href="{% url 'properties:list' %}?ville=Dolisie" class="text-secondary text-decoration-none">
+            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>Dolisie</a></li>
+          <li class="mb-2"><a href="{% url 'properties:list' %}?ville=Ouesso" class="text-secondary text-decoration-none">
+            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>Ouesso</a></li>
+        </ul>
+      </div>
+
+      <!-- Paiements acceptés -->
+      <div class="col-lg-3 col-md-6">
+        <h6 class="fw-semibold text-warning mb-3">Paiements acceptés</h6>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge bg-warning text-dark px-2 py-2"><i class="bi bi-phone me-1"></i>MTN Money</span>
+          <span class="badge bg-danger px-2 py-2"><i class="bi bi-phone me-1"></i>Airtel Money</span>
+          <span class="badge bg-primary px-2 py-2"><i class="bi bi-paypal me-1"></i>PayPal</span>
+          <span class="badge bg-secondary px-2 py-2"><i class="bi bi-credit-card me-1"></i>Carte bancaire</span>
+          <span class="badge bg-success px-2 py-2"><i class="bi bi-cash me-1"></i>Sur place</span>
+        </div>
+        <p class="text-secondary small">
+          <i class="bi bi-shield-lock-fill text-success me-1"></i>
+          Paiements 100% sécurisés et chiffrés
+        </p>
+      </div>
+    </div>
+
+    <hr class="border-secondary mt-4">
+    <div class="row align-items-center">
+      <div class="col-md-6 text-center text-md-start">
+        <small class="text-secondary">
+          &copy; {% now "Y" %} HotelCongo. Tous droits réservés. 🇨🇬 Fait au Congo Brazzaville
+        </small>
+      </div>
+      <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+        <small>
+          <a href="#" class="text-secondary text-decoration-none me-3">Confidentialité</a>
+          <a href="#" class="text-secondary text-decoration-none me-3">CGU</a>
+          <a href="#" class="text-secondary text-decoration-none">Contact</a>
+        </small>
+      </div>
+    </div>
+  </div>
+</footer>

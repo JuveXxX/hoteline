@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ title }} — HotelCongo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- En-tete -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+      <a href="{% url 'properties:my_properties' %}" class="text-decoration-none text-muted small">
+        <i class="bi bi-arrow-left me-1"></i>Mes etablissements
+      </a>
+      <h3 class="fw-bold mb-0 mt-1">{{ title }}</h3>
+    </div>
+    {% if action == 'edit' and property %}
+    <div class="d-flex gap-2">
+      <a href="{% url 'properties:manage_property' property.slug %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-gear me-1"></i>Gerer
+      </a>
+      <a href="{% url 'properties:detail' property.slug %}" target="_blank" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-eye me-1"></i>Voir en ligne
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <!-- Stepper onglets -->
+    <ul class="nav nav-tabs border-0 mb-4 flex-nowrap overflow-auto" id="propertyTabs">
+      <li class="nav-item">
+        <a class="nav-link active fw-semibold px-4" data-bs-toggle="tab" href="#tab-general">
+          <i class="bi bi-info-circle me-1"></i>Informations
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link fw-semibold px-4" data-bs-toggle="tab" href="#tab-location">
+          <i class="bi bi-geo-alt me-1"></i>Localisation
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link fw-semibold px-4" data-bs-toggle="tab" href="#tab-policy">
+          <i class="bi bi-clipboard-check me-1"></i>Politiques
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link fw-semibold px-4" data-bs-toggle="tab" href="#tab-amenities">
+          <i class="bi bi-check2-square me-1"></i>Equipements
+        </a>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- Onglet 1 : Informations generales -->
+      <div class="tab-pane fade show active" id="tab-general">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-building me-2 text-primary"></i>Informations generales
+          </h6>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Nom de l'etablissement *</label>
+              {{ form.name }}
+              {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Type d'etablissement *</label>
+              {{ form.property_type }}
+              {% if form.property_type.errors %}<div class="text-danger small">{{ form.property_type.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Categorie</label>
+              {{ form.stars }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Description courte</label>
+              {{ form.short_desc }}
+              <div class="form-text">Affichee dans les listes (max 300 caracteres)</div>
+              {% if form.short_desc.errors %}<div class="text-danger small">{{ form.short_desc.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Description complete *</label>
+              {{ form.description }}
+              {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <h6 class="fw-bold mt-4 mb-3 text-muted border-bottom pb-2">
+            <i class="bi bi-telephone me-2 text-primary"></i>Contact
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Telephone principal</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Telephone alternatif</label>
+              {{ form.phone_alt }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Email de contact</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Site web</label>
+              {{ form.website }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Onglet 2 : Localisation -->
+      <div class="tab-pane fade" id="tab-location">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-geo-alt me-2 text-primary"></i>Localisation au Congo Brazzaville
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Ville *</label>
+              {{ form.city }}
+              {% if form.city.errors %}<div class="text-danger small">{{ form.city.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Quartier / Zone</label>
+              {{ form.neighborhood }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Adresse complete *</label>
+              {{ form.address }}
+              {% if form.address.errors %}<div class="text-danger small">{{ form.address.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">
+                Latitude GPS
+                <span class="text-muted fw-normal">(optionnel)</span>
+              </label>
+              {{ form.latitude }}
+              <div class="form-text">Ex: -4.2634 (Brazzaville)</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">
+                Longitude GPS
+                <span class="text-muted fw-normal">(optionnel)</span>
+              </label>
+              {{ form.longitude }}
+              <div class="form-text">Ex: 15.2832 (Brazzaville)</div>
+            </div>
+          </div>
+
+          <!-- Aide coordonnees GPS -->
+          <div class="alert alert-info rounded-3 mt-3 d-flex gap-2 py-2">
+            <i class="bi bi-lightbulb flex-shrink-0 mt-1"></i>
+            <small>
+              Pour trouver vos coordonnees GPS : ouvrez
+              <a href="https://maps.google.com" target="_blank" class="alert-link">Google Maps</a>,
+              faites un clic droit sur votre emplacement et copiez les coordonnees.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Onglet 3 : Politiques -->
+      <div class="tab-pane fade" id="tab-policy">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-clock me-2 text-primary"></i>Horaires
+          </h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Heure d'arrivee (check-in)</label>
+              {{ form.check_in_time }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Heure de depart (check-out)</label>
+              {{ form.check_out_time }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Sejour minimum (nuits)</label>
+              {{ form.min_stay }}
+            </div>
+          </div>
+
+          <h6 class="fw-bold mb-3 text-muted border-bottom pb-2">
+            <i class="bi bi-x-circle me-2 text-primary"></i>Politique d'annulation
+          </h6>
+          {{ form.cancellation_policy }}
+          <div class="form-text">
+            Decrivez vos conditions d'annulation (delai, remboursement, penalites...).
+          </div>
+        </div>
+      </div>
+
+      <!-- Onglet 4 : Equipements -->
+      <div class="tab-pane fade" id="tab-amenities">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <h6 class="fw-bold mb-4 text-muted border-bottom pb-2">
+            <i class="bi bi-check2-square me-2 text-primary"></i>
+            Equipements et services proposes
+          </h6>
+
+          {% for category, items in amenities_by_cat.items %}
+          <div class="mb-4">
+            <h6 class="fw-semibold text-primary small mb-2">{{ category }}</h6>
+            <div class="row g-2">
+              {% for am in items %}
+              <div class="col-md-3 col-6">
+                <div class="form-check amenity-check p-2 bg-light rounded-3">
+                  <input class="form-check-input" type="checkbox"
+                         name="amenities" value="{{ am.id }}"
+                         id="am_{{ am.id }}"
+                         {% if am in form.instance.amenities.all %}checked{% endif %}>
+                  <label class="form-check-label small" for="am_{{ am.id }}">
+                    <i class="{{ am.icon }} text-primary me-1"></i>{{ am.name }}
+                  </label>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+
+        </div>
+      </div>
+
+    </div><!-- /tab-content -->
+
+    <!-- Erreurs globales -->
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger rounded-4 d-flex gap-2">
+      <i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i>
+      <div>{{ form.non_field_errors.0 }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Boutons -->
+    <div class="d-flex gap-3 justify-content-end">
+      <a href="{% url 'properties:my_properties' %}" class="btn btn-outline-secondary px-4">
+        Annuler
+      </a>
+      <button type="submit" class="btn btn-primary px-5 fw-semibold">
+        <i class="bi bi-check-circle me-2"></i>
+        {% if action == 'create' %}Soumettre l'etablissement{% else %}Enregistrer les modifications{% endif %}
+      </button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Marquer l'onglet actif si un champ invalide est dedans
+document.addEventListener('DOMContentLoaded', function() {
+  // Activer le premier onglet avec des erreurs
+  const errorTabs = {
+    'tab-general':   ['id_name','id_description','id_short_desc','id_phone','id_email'],
+    'tab-location':  ['id_city','id_address','id_latitude','id_longitude'],
+    'tab-policy':    ['id_check_in_time','id_check_out_time'],
+  };
+  for (const [tabId, fields] of Object.entries(errorTabs)) {
+    for (const fieldId of fields) {
+      const el = document.getElementById(fieldId);
+      if (el && el.closest('.is-invalid, .text-danger')) {
+        bootstrap.Tab.getOrCreateInstance(
+          document.querySelector(`[href="#${tabId}"]`)
+        ).show();
+        break;
+      }
+    }
+  }
+});
+</script>
+{% endblock %}
